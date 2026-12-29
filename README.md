@@ -4,6 +4,28 @@ Where the masked scan goes black, how much of the original CT should a reader br
 
 **Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
 
+## Independent check on a known surface
+
+Can an unwrapping tool restore a blank patch without filling the background? Try this on Python 3.13 after reviewing the [data terms](https://dl.ash2txt.org/LICENSE.txt). The outer test fetches about 51 MiB of public inputs into a temporary cache. It needs neither VC3D nor Zarr.
+
+    python -m pip install -r requirements.txt scipy==1.18.1
+    python -B surface_control.py --outer-only
+
+Remove --outer-only for both crops (about 159 MiB in total). Each line reports a crop, normal offset in voxels and half-open scan Z interval. Compare with [all 12 local results](surface_expected.json). Please [report your first line or first error](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2) with OS and Python version. Omit private paths and scan data. A second implementation or a check of the mesh against the sheet would be especially useful.
+
+We hide 48 intact masked planes on each side of the real gap in separate tests. The original CT stays available. The filter sees only the adjacent 16 planes on either side, never the actual gap or the hidden target. We sample the published w011 mesh with the Python crop renderer and exclude footprints crossing either control boundary. Below, exact means equal positive float32 intensities after trilinear interpolation. MAE is mean absolute intensity error over all sampled points on the 0–255 scale.
+
+| Crop at offset 0 | Z interval | Samples | Published positives | Exact direct | Exact filtered | Direct MAE | Filtered MAE |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Outer | [11068,11116) | 7,758 | 615 | 362 | 0 | 40.894 | 2.871 |
+| Outer | [11276,11324) | 1,977 | 1,977 | 1,977 | 1,808 | 0 | 1.272 |
+| Inner | [11068,11116) | 7,820 | 7,807 | 7,807 | 6,444 | 0 | 6.663 |
+| Inner | [11276,11324) | 6,708 | 6,648 | 6,648 | 6,616 | 0 | 0.138 |
+
+**Keep both views open at mask edges.** In the first row direct sampling filled all 7,143 published zeros. Filtering eliminated those fills by returning a completely blank patch, losing all 615 positives. Its lower average error there is misleading if you need the sheet. Direct sampling reproduced the other three patches exactly, including their zeros.
+
+These controls reuse known crops. Their shorter gaps, correlated mesh samples and masked reference limit what we can infer. A published zero can reflect a mask error. Neither the correct sheet position nor the contents of the real 128-plane gap can be established by this test. These numbers are local checks, pending independent replication.
+
 ## Render a real gap with Volume Cartographer
 
 Python 3.13, fresh output paths and internet access for public inputs. Install the original requirements plus SciPy and Zarr. Review the [data terms](https://dl.ash2txt.org/LICENSE.txt) first. Figures and volumes stay on your machine.
