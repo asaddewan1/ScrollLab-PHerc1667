@@ -1,8 +1,82 @@
-# ScrollLab | PHerc1667 surface overlays
+# ScrollLab | Inspecting PHerc1667 CT gaps on unwrapped surfaces
 
-Inspect missing CT bands on two existing tifxyz meshes without changing the published volume, geometry or render. The output is a sparse TIFF in mesh row/column order, with a separate status map. Use it to locate suspect vertices and compare direct sampling against an optional background filter.
+Where the masked scan goes black, how much of the original CT should a reader bring back? ScrollLab exports a published view, a direct view, a filtered view and a record of changes. Use it to inspect a region before trusting a new render. All outputs are local. The original volumes and meshes stay untouched.
 
-[Villa #3146](https://github.com/ScrollPrize/villa/issues/3146) documented the defect and the original scans. Credit [sqa2022](https://github.com/ScrollPrize/villa/issues/3146#issuecomment-8118021776) for the windows and band limits. For registered volume crops, see [pherc1667-rescue](https://github.com/sqa2022/pherc1667-rescue). Our comparison uses the published conversion, not their complete edge algorithm. The contribution here is the surface workflow and its checks.
+**Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
+
+## Render a real gap with Volume Cartographer
+
+Python 3.13, fresh output paths and internet access for public inputs. Install the original requirements plus SciPy and Zarr. Review the [data terms](https://dl.ash2txt.org/LICENSE.txt) first. Figures and volumes stay on your machine.
+
+    python -m pip install -r requirements.txt scipy==1.18.1 zarr==3.5.0
+    python -B review_crop.py outer
+    python -B review_crop.py inner --inner
+
+Open surfaces.png and sections.png in each folder. Columns show the published scan, direct conversion restricted to the blank band, the 12/16 filter and an annotated view. Orange marks the gap edges on the surface or sampled mesh positions in XY. Display window 20–105. Inspect the original intensities in Zarr for saturated areas. Surfaces use bilinear mesh interpolation at 20 subdivisions per cell with trilinear CT sampling at offsets −4, 0 and +4 voxels. XY includes both transitions and the middle. Add --images-only to skip Zarr.
+
+For the [official renderer](https://github.com/ScrollPrize/villa/releases), replace the executable path below with your installation. Without --renderer the script just exports scalar OME-Zarr volumes and a local tifxyz patch. Each native directory must be new.
+
+    python -B native_render.py outer --renderer /path/to/vc_render_tifxyz
+    python -B native_render.py inner --renderer /path/to/vc_render_tifxyz
+    python -B verify_scrolllab.py outer inner
+
+Compare matching 00.tif through 08.tif in native/published, direct, guarded and preview. Preview only inserts positive guarded pixels at published zeros. native/added marks each insertion in white. The native grid includes border pixels and is different from the Python sampling grid. Keep the two coordinate systems separate.
+
+| w011 patch, nine layers each | Published positives preserved | Direct additions | Guarded preview additions |
+|---|---:|---:|---:|
+| Outer, mesh rows 856–868 and columns 378–386 | 31,719 | 172,481 | 100,762 |
+| Inner, rows 873–888 and columns 20948–20956 | 157,520 | 193,296 | 193,296 |
+
+These are counts over layers, not unique vertices or validated papyrus. Tested with VC3D f7756c7 Win64, Nov 3, 2026. **Windows caveat** — the renderer reached 100% and wrote the TIFFs but stalled during exit. The wrapper times out after 60 seconds per call (tested with --timeout 12), records timeouts in native/run.txt and only continues on a 100% log with subsequent TIFF checks. Inspect the logs. A timeout is not a clean exit.
+
+For recent VC3D builds supporting [named volume channels](https://github.com/ScrollPrize/villa/blob/583a11aa0c5ccdb2b9bc2a772b2a6bb52c100519/volume-cartographer/docs/vc3d_project_files.md), review_crop.py also writes a CZYX volume and volume-entry.json. Optional --store /path/to/empty.vcobj creates a separate review.vcproj referencing a dedicated VC3D-created store read-only, with no objects selected. This project-file route is experimental and has not been tested in the desktop GUI. Coordinates are local. Add origin.json xyz to convert back to scan coordinates. Never attach full-scroll annotations to this crop.
+
+### Boundary checks
+
+At zero offset the inner direct view had Pearson correlations 0.346 and 0.302 across the two band edges. Median circular-shift controls were −0.078 and −0.011. The outer view gave 0.181 on only 28 valid pairs at the first edge and −0.162 at the other. See checks.json for every offset. Each pair uses the nearest samples in one mesh column whose interpolation footprints lie on opposite sides without mixing. Only positive pairs count. Controls shift by at least 20 columns, with a minimum 25 valid pairs. This is exploratory raw intensity agreement. Neighboring samples are dependent, and the XY failure above is a reason to inspect geometry first.
+
+## Matched comparison with PHerc1667 Rescue
+
+We ran [sqa2022’s unmodified default refined overlay](https://github.com/sqa2022/pherc1667-rescue/tree/696471a3964da119a97d9e6cc90f5886296e2796) on the same seven tile columns used by ScrollLab. New, contiguous controls matched the real defect lengths. We hid only the masked target planes, kept the independent original CT accessible, and rejected masked preview reads overlapping the hidden interval. The comparison covers the default mode, not optional context or ends models. We cannot exclude overlap with earlier development data.
+
+| Scan, Z half-open | Method | Fills on published zeros | Missed published positives |
+|---|---|---:|---:|
+| 3.24 µm [10880,11008) | Direct | 2,291,219 | 0 |
+| 3.24 µm | ScrollLab 12/16 | 27,937 | 902,647 |
+| 3.24 µm | Rescue refined | 0 | 1,882,789 |
+| 7.91 µm [3712,4096) | Direct | 0 | 0 |
+| 7.91 µm | ScrollLab 12/16 | 0 | 40,462 |
+| 7.91 µm | Rescue refined | 0 | 0 |
+
+There were 2,356,294 zeros and 3,935,162 positives in the fine controls, 160,317 zeros and 25,005,507 positives in the coarse ones. No method changed one positive intensity to a different positive intensity. On these fine tiles the filter retained 980,142 more positives than refined at a cost of 27,937 additional fills. Prefer refined if avoiding fills matters most. On the coarse controls direct and refined both reproduced the reference perfectly.
+
+On the real bands, first checking identical masked inputs, direct / guarded / refined yielded 648 / 464 / 82 positive mesh samples at 3.24 µm and 2,094 / 2,071 / 2,094 at 7.91 µm. These coverage counts have no accuracy labels. Direct and refined interpolate their voxel outputs. Guarded mesh counts require support for every contributing corner. The dense crop tool above filters voxels before rendering.
+
+### Reproduce the comparison
+
+From the repository root in a fresh shell, clone the pinned MIT reference implementation into a separate folder. Add that folder to PYTHONPATH for the comparison only. It supplies rescue, source, contour, overlay and its models.
+
+    git clone https://github.com/sqa2022/pherc1667-rescue.git rescue-reference
+    git -C rescue-reference checkout 696471a3964da119a97d9e6cc90f5886296e2796
+
+PowerShell
+
+    $env:PYTHONPATH = (Resolve-Path rescue-reference).Path
+
+Linux or macOS
+
+    export PYTHONPATH="$PWD/rescue-reference"
+
+Then run
+
+    python -B matched.py 324 fine
+    python -B matched.py 791 coarse
+    python -B verify_scrolllab.py fine coarse
+
+Each scores.json includes per-column failures. Repeating with new destinations yielded identical score files. Rescue uses an additional temporary scrolllab-refined cache. Its --offline flag needs a populated cache and does not disable the separate ScrollLab reader. Retain both caches for replay.
+
+## Sparse mesh sampler and earlier 64-plane controls
+[Villa #3146](https://github.com/ScrollPrize/villa/issues/3146) documented the defect and the original scans. Credit [sqa2022](https://github.com/ScrollPrize/villa/issues/3146#issuecomment-8118021776) for the windows and band limits. For registered volume crops, see [pherc1667-rescue](https://github.com/sqa2022/pherc1667-rescue). The earlier 64-plane controls below use the published conversion only. The contribution here is the surface workflow and its checks.
 
 ![Control results comparing false fills and omitted positives](comparison.svg)
 
@@ -52,8 +126,9 @@ Use only an unmodified single-plane uint8 grayscale render sampled at the same m
     python -B apply_overlay.py hi my-w011.tif preview-hi --confirm-matching-grid 324
     python -B apply_overlay.py low my-w013.tif preview-low --confirm-matching-grid 791
 
-The new folder contains preview.tif and changed.tif (white marks edits). Only zero pixels with positive rounded supported values change. Existing nonzero pixels are preserved. Output is a pixel preview without source metadata. Tested with real overlays on synthetic base images. No native VC3D integration tested.
+The new folder contains preview.tif and changed.tif (white marks edits). Only zero pixels with positive rounded supported values change. Existing nonzero pixels are preserved. Output is a pixel preview without source metadata. Tested with real overlays on synthetic base images. For the separately tested native renderer, see the first section.
 
 [Earlier single-scan benchmarks and reproduction](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/1d615d645a02de0be2d0c29a5f5847e936c78127) remain available.
 
 MIT applies to code. [EduceLab-Scrolls](https://scrollprize.org/data) © University of Kentucky, [Parsons et al. (2023)](https://doi.org/10.48550/arXiv.2304.02084). [Data terms](https://dl.ash2txt.org/LICENSE.txt) apply separately. No CT, meshes or rendered data are redistributed.
+
