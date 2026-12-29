@@ -21,6 +21,10 @@ def scores(folder):
 
 def layers(folder):
     base=folder/'native'
+    log=base/'run.txt'
+    expected_runs=[name+' exited' for name in ('published','direct','guarded')]
+    if not log.is_file() or log.read_text().splitlines()!=expected_runs:
+        raise ValueError(f'{folder}: clean exit required for all three renders. Inspect native/run.txt')
     def read(sub,i):
         with Image.open(base/sub/f'{i:02d}.tif') as im:
             return np.array(im)
@@ -35,8 +39,6 @@ def layers(folder):
             raise ValueError(f'pixel check failed for layer {i}')
         totals+=[(m>0).sum(),((m==0)&(d>0)).sum(),want.sum()]
     print(folder,'original positives, direct additions, guarded additions',totals.tolist())
-    log=base/'run.txt'
-    if log.exists() and 'timeout' in log.read_text():print('Renderer timed out. Check logs and images.')
 if __name__=='__main__':
     if len(sys.argv)<2:raise SystemExit('Pass one or more benchmark or rendered directories')
     for item in sys.argv[1:]:

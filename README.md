@@ -14,20 +14,41 @@ Python 3.13, fresh output paths and internet access for public inputs. Install t
 
 Open surfaces.png and sections.png in each folder. Columns show the published scan, direct conversion restricted to the blank band, the 12/16 filter and an annotated view. Orange marks the gap edges on the surface or sampled mesh positions in XY. Display window 20–105. Inspect the original intensities in Zarr for saturated areas. Surfaces use bilinear mesh interpolation at 20 subdivisions per cell with trilinear CT sampling at offsets −4, 0 and +4 voxels. XY includes both transitions and the middle. Add --images-only to skip Zarr.
 
-For the [official renderer](https://github.com/ScrollPrize/villa/releases), replace the executable path below with your installation. Without --renderer the script just exports scalar OME-Zarr volumes and a local tifxyz patch. Each native directory must be new.
+### Windows render fix
 
-    python -B native_render.py outer --renderer /path/to/vc_render_tifxyz
-    python -B native_render.py inner --renderer /path/to/vc_render_tifxyz
+Download the [verified November 28 Win64 portable ZIP](https://github.com/ScrollPrize/villa/releases/download/vc3d-archive-latest-461820613/VC3D-c1a4e2c-2026-11-28-win64.zip) from ScrollPrize. Save it in the repository root or adjust the path below. Use the ZIP directly. No system install, admin privileges or PATH changes are needed.
+
+    python -B native_render.py outer --windows-zip VC3D-c1a4e2c-2026-11-28-win64.zip
+    python -B native_render.py inner --windows-zip VC3D-c1a4e2c-2026-11-28-win64.zip
     python -B verify_scrolllab.py outer inner
 
-Compare matching 00.tif through 08.tif in native/published, direct, guarded and preview. Preview only inserts positive guarded pixels at published zeros. native/added marks each insertion in white. The native grid includes border pixels and is different from the Python sampling grid. Keep the two coordinate systems separate.
+The script checks the archive SHA-256 before extracting to a temporary directory, runs the bundled renderer, then removes the temporary copy. It also accepts VC3D-fef8429-2026-11-28-win64.zip from inside [the original CI artifact](https://github.com/ScrollPrize/villa/actions/runs/46173245620). Only those two exact portable ZIPs are accepted. The renderer executable hash and timeout are recorded in native/renderer.json.
+
+To use a different trusted [official renderer](https://github.com/ScrollPrize/villa/releases), pass --renderer /path/to/vc_render_tifxyz instead. Omit both options for export only. Use a new output folder for each review_crop.py run. When retrying after a timeout, regenerate the crop under a new name and pass that name to native_render.py. Keep the old folder for diagnosis.
+
+**Check native/run.txt.** Published, direct and guarded must each report exited. A timeout (default 60 seconds), failed launch or nonzero exit stops the run before preview generation. Even a complete set of TIFFs and a 100% log cannot certify a clean exit. The verifier rejects old timed-out runs. For offline unit checks run python -B test_native.py.
+
+### Windows build comparison
+
+We reproduced [issue #1](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/1) on one Windows PC with two local w011 crops, three volumes per crop and nine TIFF layers per call. Each launch used a new destination and a 12 second limit. The original and December builds also failed to exit on separate 65 second outer published runs. Thanks to milkem223 for pointing us to [Ahggggg's tests](https://github.com/ScrollPrize/villa/pull/2419#issuecomment-7245095482).
+
+| Win64 build | Default surface interpolation | Clean exits | Decoded output |
+|---|---|---:|---|
+| Nov 3 f7756c7 | linear | 0/6 | Earlier baseline |
+| Nov 28 fef8429 | bicubic | 18/18 | Same pixels on three passes |
+| Nov 28 c1a4e2c | bicubic | 18/18 | All 162 layers matched fef8429 |
+| Dec 29 583a11a | bicubic | 0/6 | All 54 layers matched fef8429 despite timeouts |
+
+Explicit linear interpolation still timed out on 583a11a (18/18 timeouts) and exited normally on fef8429 (18/18 clean). This workaround selects a tested build. The precise upstream cause remains unresolved. Switching builds can change sampling even with the same CLI settings. Keep the renderer version fixed for quantitative comparisons.
+
+Compare matching 00.tif through 08.tif in native/published, direct, guarded and preview. Preview only inserts positive guarded pixels at published zeros. native/added marks each insertion in white. The native grid includes border pixels and differs from the Python sampling grid.
 
 | w011 patch, nine layers each | Published positives preserved | Direct additions | Guarded preview additions |
 |---|---:|---:|---:|
-| Outer, mesh rows 856–868 and columns 378–386 | 31,719 | 172,481 | 100,762 |
-| Inner, rows 873–888 and columns 20948–20956 | 157,520 | 193,296 | 193,296 |
+| Outer, rows 856–868 and columns 378–386 | 51,637 | 197,091 | 116,407 |
+| Inner, rows 873–888 and columns 20948–20956 | 209,088 | 220,694 | 220,694 |
 
-These are counts over layers, not unique vertices or validated papyrus. Tested with VC3D f7756c7 Win64, Nov 3, 2026. **Windows caveat** — the renderer reached 100% and wrote the TIFFs but stalled during exit. The wrapper times out after 60 seconds per call (tested with --timeout 12), records timeouts in native/run.txt and only continues on a 100% log with subsequent TIFF checks. Inspect the logs. A timeout is not a clean exit.
+These are layer counts for the two November 28 builds at their default settings. They are neither unique vertices nor validated papyrus. The [original Nov 3 renderer results](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/f23b9a6188eb030f11bdbe06f047c2d238beee69) used a different grid sampling implementation. The change in counts does not establish improved recovery.
 
 For recent VC3D builds supporting [named volume channels](https://github.com/ScrollPrize/villa/blob/583a11aa0c5ccdb2b9bc2a772b2a6bb52c100519/volume-cartographer/docs/vc3d_project_files.md), review_crop.py also writes a CZYX volume and volume-entry.json. Optional --store /path/to/empty.vcobj creates a separate review.vcproj referencing a dedicated VC3D-created store read-only, with no objects selected. This project-file route is experimental and has not been tested in the desktop GUI. Coordinates are local. Add origin.json xyz to convert back to scan coordinates. Never attach full-scroll annotations to this crop.
 
