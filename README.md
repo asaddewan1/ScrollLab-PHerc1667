@@ -4,6 +4,12 @@ Where the masked scan goes black, how much of the original CT should a reader br
 
 **Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
 
+## What changed at mask edges
+
+The default **dense w011 crop** now uses the nearest flank for the first and last eight planes of the gap. At least 12 of that flank's 16 adjacent samples must be positive at the same XY position. Deeper inside, both flanks must still pass. The previous rule required both everywhere, so even a short boundary shift could erase an entire surface patch. Use `review_crop.py outer_old --legacy` with Python to reproduce the old behavior. Each crop records its mode in filter.json. The sparse mesh sampler and matched Rescue comparison below retain their original rule.
+
+Compare the direct view with **uncertainty.png**. Magenta marks positive direct samples suppressed to zero and amber marks partial reductions. The Python surface arrays in samples.npz retain the direct signal at all three offsets. The corresponding filtered arrays use NaN wherever that signal was reduced, so withheld values can be distinguished from measured zeros. For example, compare `direct_0` and `filtered_0`. The integer Zarr and TIFF previews still use zeros for withheld voxels. Agreement between views does not prove the mesh follows the correct sheet.
+
 ## Independent check on a known surface
 
 Can an unwrapping tool restore a blank patch without filling the background? Try this on Python 3.13 after reviewing the [data terms](https://dl.ash2txt.org/LICENSE.txt). The outer test fetches about 51 MiB of public inputs into a temporary cache. It needs neither VC3D nor Zarr.
@@ -15,14 +21,16 @@ Remove --outer-only for both crops (about 159 MiB in total). Each line reports a
 
 We hide 48 intact masked planes on each side of the real gap in separate tests. The original CT stays available. The filter sees only the adjacent 16 planes on either side, never the actual gap or the hidden target. We sample the published w011 mesh with the Python crop renderer and exclude footprints crossing either control boundary. Below, exact means equal positive float32 intensities after trilinear interpolation. MAE is mean absolute intensity error over all sampled points on the 0–255 scale.
 
-| Crop at offset 0 | Z interval | Samples | Published positives | Exact direct | Exact filtered | Direct MAE | Filtered MAE |
+| Crop at offset 0 | Z interval | Published positives | Exact direct | Exact old | Exact new | Old MAE | New MAE |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Outer | [11068,11116) | 7,758 | 615 | 362 | 0 | 40.894 | 2.871 |
-| Outer | [11276,11324) | 1,977 | 1,977 | 1,977 | 1,808 | 0 | 1.272 |
-| Inner | [11068,11116) | 7,820 | 7,807 | 7,807 | 6,444 | 0 | 6.663 |
-| Inner | [11276,11324) | 6,708 | 6,648 | 6,648 | 6,616 | 0 | 0.138 |
+| Outer | [11068,11116) | 615 | 362 | 0 | 46 | 2.871 | 2.628 |
+| Outer | [11276,11324) | 1,977 | 1,977 | 1,808 | 1,923 | 1.272 | 0.273 |
+| Inner | [11068,11116) | 7,807 | 7,807 | 6,444 | 6,550 | 6.663 | 6.401 |
+| Inner | [11276,11324) | 6,648 | 6,648 | 6,616 | 6,616 | 0.138 | 0.138 |
 
-**Keep both views open at mask edges.** In the first row direct sampling filled all 7,143 published zeros. Filtering eliminated those fills by returning a completely blank patch, losing all 615 positives. Its lower average error there is misleading if you need the sheet. Direct sampling reproduced the other three patches exactly, including their zeros.
+**The first patch is only partially recovered.** Direct sampling filled all 7,143 published zeros. The old filter returned a blank patch. The new filter reproduced 46 of 615 positives exactly and left 569 unresolved with no fills on published zeros. Direct sampling still reproduced the other three zero-offset patches exactly, including their zeros.
+
+Across all 12 development cases (including offsets −4 and +4), exact matches rose from 44,774 to 45,751 of 51,090 positive samples. Misses fell from 2,664 to 2,109. Fills on published zeros rose from 0 to 71, all on the first outer interval at +4. The −4 view there still missed all 98 positives. We chose the eight-plane depth after comparing alternatives on these crops. In JSON, guarded is the old rule and edge8 is the new rule. Run `python -B test_edge.py` for offline checks.
 
 These controls reuse known crops. Their shorter gaps, correlated mesh samples and masked reference limit what we can infer. A published zero can reflect a mask error. Neither the correct sheet position nor the contents of the real 128-plane gap can be established by this test. These numbers are local checks, pending independent replication.
 
@@ -34,7 +42,7 @@ Python 3.13, fresh output paths and internet access for public inputs. Install t
     python -B review_crop.py outer
     python -B review_crop.py inner --inner
 
-Open surfaces.png and sections.png in each folder. Columns show the published scan, direct conversion restricted to the blank band, the 12/16 filter and an annotated view. Orange marks the gap edges on the surface or sampled mesh positions in XY. Display window 20–105. Inspect the original intensities in Zarr for saturated areas. Surfaces use bilinear mesh interpolation at 20 subdivisions per cell with trilinear CT sampling at offsets −4, 0 and +4 voxels. XY includes both transitions and the middle. Add --images-only to skip Zarr.
+Open surfaces.png and sections.png in each folder. Columns show the published scan, direct conversion restricted to the blank band, the selected filter and an annotated view. Orange marks the gap edges on the surface or sampled mesh positions in XY. Display window 20–105. Inspect the original intensities in Zarr for saturated areas. Surfaces use bilinear mesh interpolation at 20 subdivisions per cell with trilinear CT sampling at offsets −4, 0 and +4 voxels. XY includes both transitions and the middle. Add --images-only to skip Zarr.
 
 ### Windows render fix
 
@@ -67,10 +75,10 @@ Compare matching 00.tif through 08.tif in native/published, direct, guarded and 
 
 | w011 patch, nine layers each | Published positives preserved | Direct additions | Guarded preview additions |
 |---|---:|---:|---:|
-| Outer, rows 856–868 and columns 378–386 | 51,637 | 197,091 | 116,407 |
+| Outer, rows 856–868 and columns 378–386 | 51,637 | 197,091 | 117,485 |
 | Inner, rows 873–888 and columns 20948–20956 | 209,088 | 220,694 | 220,694 |
 
-These are layer counts for the two November 28 builds at their default settings. They are neither unique vertices nor validated papyrus. The [original Nov 3 renderer results](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/f23b9a6188eb030f11bdbe06f047c2d238beee69) used a different grid sampling implementation. The change in counts does not establish improved recovery.
+These are layer counts for the November 28 c1a4e2c build at its default settings. The old filter gave 116,407 outer additions and the same inner count. The 1,078 extra candidate pixels lack ground truth. They are neither unique vertices nor validated papyrus. The [original Nov 3 renderer results](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/f23b9a6188eb030f11bdbe06f047c2d238beee69) used a different grid sampling implementation. The change in counts does not establish improved recovery.
 
 For recent VC3D builds supporting [named volume channels](https://github.com/ScrollPrize/villa/blob/583a11aa0c5ccdb2b9bc2a772b2a6bb52c100519/volume-cartographer/docs/vc3d_project_files.md), review_crop.py also writes a CZYX volume and volume-entry.json. Optional --store /path/to/empty.vcobj creates a separate review.vcproj referencing a dedicated VC3D-created store read-only, with no objects selected. This project-file route is experimental and has not been tested in the desktop GUI. Coordinates are local. Add origin.json xyz to convert back to scan coordinates. Never attach full-scroll annotations to this crop.
 

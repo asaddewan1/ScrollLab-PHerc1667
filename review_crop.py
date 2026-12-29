@@ -13,7 +13,19 @@ NAMES=['Published','Direct gap preview','Guarded gap preview','Review only','Mes
 def dump(path,data):
     path.write_text(json.dumps(data,indent=2),encoding='utf8')
 
-def volumes(inner=False):
+def edge_support(masked, start, end):
+    """Keep bilateral support and extend each stable flank by at most eight planes."""
+    if masked.ndim != 3 or not (16 <= start < end <= len(masked)-16):
+        raise ValueError("need a nonempty slab with two full flanks")
+    both = lab.support(masked,start,end)
+    accept = np.broadcast_to(both,(end-start,*both.shape)).copy()
+    depth = min(8,(end-start)//2)
+    if depth:
+        accept[:depth] |= (masked[start-16:start]>0).sum(0)>=12
+        accept[-depth:] |= (masked[end:end+16]>0).sum(0)>=12
+    return accept
+
+def volumes(inner=False, legacy=False):
     pairs=[]
     for y in ((31,32,33) if inner else (31,32)):
         tiles=[lab.blocks('324',y,x) for x in ((21,22) if inner else (59,))]
@@ -25,7 +37,7 @@ def volumes(inner=False):
     d=m.copy()
     d[A:B]=v[A:B]
     g=d.copy()
-    g[A:B]*=lab.support(m,A,B)
+    g[A:B]*=lab.support(m,A,B) if legacy else edge_support(m,A,B)
     return m,d,g
 
 def surface(inner=False):
@@ -84,15 +96,27 @@ def render(out,m,d,g,p,n):
     mask[tuple(np.rint(p).astype(int)[...,::-1].transpose(2,0,1))]=255
     rows=[]
     metrics={}
+    flags=[]
+    samples={}
     for offset in (-4,0,4):
         q=p+offset*n
         maps=[sample(vol,q) for vol in (m,d,g)]
+        direct,filtered=maps[1:]
+        # Never silently turn withheld CT signal into a measured surface zero.
+        samples[f'direct_{offset}']=direct
+        samples[f'filtered_{offset}']=np.where(direct>filtered,np.nan,filtered)
+        rgb=np.array(gray(filtered))
+        rgb[(direct>filtered)&(filtered>0)]=[255,175,40]
+        rgb[(direct>0)&(filtered==0)]=[195,75,205]
+        flags.append((f'Offset {offset}',Image.fromarray(rgb)))
         metrics[offset]={int(z+ORIGIN[2]):seam(q,maps[1],z) for z in (A,B)}
         edge=np.abs(q[...,2,None]-[A,B]).min(-1)<.6
         marks=gray(maps[1])
         marks_arr=np.array(marks)
         marks_arr[edge]=[255,144,0]
         rows.append([(f'{name}  offset {offset}',gray(a)) for name,a in zip(NAMES,maps)]+[('Gap limits',Image.fromarray(marks_arr))])
+    panel(out/'uncertainty.png',[flags],242,round(len(p)*1.5))
+    np.savez_compressed(out/'samples.npz',**samples)
     panel(out/'surfaces.png',rows,242,round(len(p)*1.5))
     xy=[]
     for z in (A-1,A,A+64,B-1,B):
@@ -138,10 +162,12 @@ def main():
     p.add_argument('--store',type=Path,help='Existing empty VC3D store dedicated to this local crop')
     p.add_argument('--images-only',action='store_true')
     p.add_argument('--inner',action='store_true')
+    p.add_argument('--legacy',action='store_true',help='Use the original bilateral filter')
     args=p.parse_args()
     if args.store and args.images_only:p.error('store requires volume export')
     args.out.mkdir(exist_ok=False)
-    m,d,g=volumes(args.inner)
+    m,d,g=volumes(args.inner,args.legacy)
+    dump(args.out/'filter.json',dict(mode='bilateral' if args.legacy else 'edge8'))
     mask=render(args.out,m,d,g,*surface(args.inner))
     if not args.images_only:export(args.out,[m,d,g,np.uint8(d!=g)*255,mask],args.store)
 if __name__=='__main__':main()

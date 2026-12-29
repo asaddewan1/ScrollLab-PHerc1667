@@ -17,9 +17,10 @@ def evaluate(masked, source, points, start, end):
     if crop.sample(blank, points)[valid].any():
         raise ValueError("reference leak")
     support = crop.lab.support(blank, start, end)
+    edge = crop.edge_support(blank,start,end)
     truth = target[valid]
     result = dict(samples=int(valid.sum()), positives=int((truth>0).sum()))
-    for name,gate in [('direct',True), ('guarded',support)]:
+    for name,gate in [('direct',True), ('guarded',support), ('edge8',edge)]:
         blank[start:end] = source[start:end]*gate
         estimate = crop.sample(blank,points)[valid]
         result[name] = dict(exact_positive=int(((truth>0)&(truth==estimate)).sum()),
