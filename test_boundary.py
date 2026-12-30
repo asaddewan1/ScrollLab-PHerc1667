@@ -44,3 +44,30 @@ class BoundaryTests(unittest.TestCase):
         for x,end in [(np.zeros((160,64,64)),144),(np.zeros((160,128,128)),64)]:
             with self.assertRaises(ValueError):
                 boundary(x,16,end)
+
+    def test_history_freezes_before_target(self):
+        x = np.zeros((168,128,128),dtype='u1')
+        x[:12,:,:72] = 1
+        x[12:20,:,:64] = 1
+        x[148:156,:,:56] = 1
+        x[156:164,:,:48] = 1
+        g = boundary(x,20,148)
+        self.assertTrue(g[32:48,:,64].all())
+        x[20:148] = 255
+        np.testing.assert_array_equal(g,boundary(x,20,148))
+        np.testing.assert_array_equal(g,boundary(x[::-1],20,148)[::-1])
+        x[:4] = 0
+        self.assertFalse(boundary(x,20,148)[32:48,:,64].any())
+
+    def test_two_narrowing_flanks(self):
+        x = np.zeros((160,128,128),dtype='u1')
+        x[:8,:,:96] = 1
+        x[8:16,:,:88] = 1
+        x[-16:-8,:,:64] = 1
+        x[-16:-8,64:,64:72] = 1
+        x[-8:,:,:80] = 1
+        g = boundary(x,16,144)
+        self.assertTrue(g[-24:-16,96,64].all())
+        self.assertFalse(g[-40:-32,96,64].any())
+        np.testing.assert_array_equal(g,boundary(x[::-1],16,144)[::-1])
+        np.testing.assert_array_equal(g.transpose(0,2,1),boundary(x.transpose(0,2,1),16,144))

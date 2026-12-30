@@ -21,7 +21,7 @@ def adjacent_pair(lost):
     return result
 
 
-def boundary(mask, start, end):
+def boundary(mask, start, end, *, refine=True):
     """Use only exterior votes, independent of CT, mesh and test location."""
     if end-start != 128 or mask.shape[1:] != (128, 128):
         raise ValueError('requires a 128-plane gap on a 128 x 128 tile')
@@ -40,7 +40,9 @@ def boundary(mask, start, end):
     left = votes(mask[start-16:start])
     right = votes(mask[end:end+16][::-1])
     cross = np.array([[0,1,0],[1,1,1],[0,1,0]], dtype=bool)
-    for (outer, near), far, side in [(left,right,gate), (right,left,gate[::-1])]:
+    flanks = [(left, right, gate, mask[:start][::-1]),
+              (right, left, gate[::-1], mask[end:])]
+    for (outer, near), far, side, exterior in flanks:
         stable = outer & near
         lost = outer & ~near
         opposite = far.all(0)
@@ -53,6 +55,15 @@ def boundary(mask, start, end):
             fringe = outer & maximum_filter(stable, footprint=cross, mode='constant')
             for depth in (0, 16):
                 side[depth:depth+8] |= expand(fringe & moving)
+            # Extend long straight runs only with corroborating exterior history.
+            if refine and len(exterior) >= 20:
+                history = exterior[16:20].reshape(4,16,8,16,8)
+                prior = (history > 0).sum((0,2,4)) > 128
+                if not (outer & ~prior).any():
+                    for kernel in [(3,1),(1,3)]:
+                        run = minimum_filter(fringe & moving, kernel)
+                        edge = maximum_filter(~stable, kernel[::-1])
+                        side[32:48] |= expand(run & edge)
         elif contraction > 0 and growth < 0:
             # Both ends narrow. Extend only the interior of the broader patch.
             if stable.sum() > opposite.sum():
@@ -69,7 +80,27 @@ def boundary(mask, start, end):
                 risk |= nearby(lost, 1) & exposed & ~continuous
             uncertain = stable & risk & minimum_filter(opposite, 5)
             side[16:24] &= ~expand(uncertain)
+
+            # For comparable flanks under strong bilateral contraction, move
+            # the guard deeper on the narrower side. Keep ties symmetric.
+            sizes = [int(near.sum()), int(far[1].sum())]
+            if refine and min(contraction,-growth) >= 8 and max(sizes) <= 2*min(sizes):
+                if stable.sum() < opposite.sum():
+                    side[16:24] |= expand(stable & opposite & ~adjacent_pair(lost))
+                    tips = np.zeros_like(stable)
+                    for axis in (0,1):
+                        kernel = [1,1]
+                        kernel[axis] = 3
+                        exposed = ~minimum_filter(near, kernel)
+                        tips |= exposed & ~near.all(axis=1-axis, keepdims=True)
+                    side[32:40] &= ~expand(stable & tips & minimum_filter(opposite, 5))
+                else:
+                    side[16:32] |= expand(stable & nearby(opposite, 4))
     return gate
+
+
+def previous(mask, start, end):
+    return boundary(mask, start, end, refine=False)
 
 
 def evaluate():
@@ -86,19 +117,41 @@ def evaluate():
                         raise
                     yield dict(group=name,z0=z,center=center,y=y,x=x,excluded='absent masked reference')
                     continue
-            row = f.run(mesh,center,y,x,z,candidate=rim,comparison=boundary)
+            row = f.run(mesh,center,y,x,z,candidate=previous,comparison=boundary)
             yield dict(group=name,z0=z,**row)
-    # Separate, overlapping depth sensitivity test, excluded from primary totals.
-    for center,y in [(398,30),(410,28)]:
-        row = f.run(mesh,center,y,59,88,candidate=rim,comparison=boundary,span=(36,164))
-        yield dict(group='shift16',z0=88,**row)
+    # Overlapping shifts are reported separately, never pooled with the main set.
+    for delta in [16,8,24,32,40,48,56,64,72,80,88]:
+        for center,y in [(398,30),(410,28)]:
+            row = f.run(mesh,center,y,59,88,candidate=previous,comparison=boundary,
+                        span=(20+delta,148+delta))
+            yield dict(group=f'shift{delta}',z0=88,**row)
+
+
+def summary(rows):
+    for label, selected in [
+        ('Primary', [r for r in rows if not r['group'].startswith('shift')]),
+        ('Shift +16', [r for r in rows if r['group']=='shift16']),
+        ('Other shifts', [r for r in rows if r['group'].startswith('shift') and r['group']!='shift16'])]:
+        scored = [r for r in selected if 'excluded' not in r]
+        print(f'{label} | {len(scored)}/{len(selected)} windows scored')
+        for key in ['candidate','boundary']:
+            name = '43132a8' if key=='candidate' else 'Revised'
+            exact = sum(r[key]['exact'] for r in scored)
+            positive = sum(r['positives'] for r in scored)
+            fills = sum(r[key]['fill'] for r in scored)
+            print(f'  {name} | {exact}/{positive} exact | {fills} surface fills')
+        print('  Previously exact positives lost',sum(r['lost_exact'] for r in scored))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--json', action='store_true',help='Print all rows instead of a summary')
     args = parser.parse_args()
     rows = list(evaluate())
-    print(json.dumps(rows))
+    if args.json:
+        print(json.dumps(rows))
+    else:
+        summary(rows)
     if args.check and rows != json.loads(Path(__file__).with_name('boundary_expected.json').read_text()):
         raise SystemExit('Boundary replay mismatch')

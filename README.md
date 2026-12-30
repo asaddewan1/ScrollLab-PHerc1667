@@ -2,42 +2,44 @@
 
 Where the masked scan goes black, how much of the original CT should a reader bring back? ScrollLab exports a published view, a direct view, a filtered view and a record of changes. Use it to inspect a region before trusting a new render. All outputs are local. The original volumes and meshes stay untouched.
 
-**Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
+## Reviewer quick start
 
-## Boundary recovery on w011 (research comparison)
-
-Use Python 3.13 and review the [data terms](https://dl.ash2txt.org/LICENSE.txt). From a fresh checkout:
+Start here for the December review. This page and the two commands below cover the current results. Earlier experiments are optional. Use Python 3.13, review the [data terms](https://dl.ash2txt.org/LICENSE.txt) and install dependencies once from the repository root. Both commands use public EduceLab-Scrolls data. No VC3D or Zarr installation is needed for these checks.
 
     python -m pip install -r requirements.txt scipy==1.18.1
-    python -B boundary_check.py --check
-    python -B -m unittest discover
 
-The first script downloads public inputs if necessary and compares the computed rows to [reference output](boundary_expected.json). Report failures or independent counts in [issue 2](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2). In the JSON, candidate is the earlier rim experiment from 81fb703 and boundary is the new mask. This is a tile experiment with a fixed grid. Preview defaults are unchanged.
+**1. Inspect a real gap.** Run once with a new output folder. Compare paired_surface.png with paired_xy.png. Look at the orange mesh trace near Z 11196 and the corresponding XY section before interpreting the surface.
 
-| Primary zero-offset samples | Earlier exact | New exact | Published positives | Surface fills before / after |
-|---|---:|---:|---:|---:|
-| Upper center 410 | 235 | 1,698 | 8,979 | 0 / 0 |
-| Upper center 398 (stress) | 11,584 | 14,352 | 16,822 | 6 / 0 |
-| All 21 scored windows including both above | 121,793 | 126,030 | 145,465 | 6 / 0 |
-
-**Scope.** The other six additional matches were at upper center 390. We retained all previously exact positives on these grids. The original six still match 30,209 of 34,961 exactly. Of 42 attempted windows, 21 lacked masked references and were excluded. The six fills came from a single boundary neighborhood. These correlated samples from one scan were used to choose the rule. Dense volume errors remain. At center 410 alone the new rule still misses 6,818 positives and changes 463 positive intensities.
-
-**Method.** We hide 128 planes before voting on two exterior eight-plane slabs per side. The rule never reads the hidden values, location or CT intensities to select support. When one flank loses at least eight supported cells toward the gap and the other gains at least eight, we extend nearby stable support up to 48 planes. At the first and third depth cells we also test an alternating fringe touching the stable core along a cardinal direction. When both sides narrow, we extend an eroded interior up to 40 planes on the wider side. In the third depth cell we withhold exposed tips or cells behind a two-cell retreat where the other flank is broadly supported. This depends on tile alignment and context. See [implementation](boundary_check.py) for neighborhood sizes. The gate is evaluated against the same interpolation footprints as the earlier rule.
-
-**Sensitivity checks.** On centers 398 and 410, shifts of -4, -2, +2 and +4 voxels in X were development checks. After freezing the rule we tested offsets of +/-3 voxels along the local mesh normal. All twelve offset comparisons had zero new-method surface fills. Shifted footprints must stay inside the tile and hidden band. A separate overlapping test moved the gap itself from Z [11284,11412) to [11300,11428). At 398 both methods filled six zeros, and 122 previously exact positives were lost despite a net gain from 13,461 to 15,450. At 410 exact matches rose from 414 to 465 with zero fills. These two shift16 rows are excluded from primary totals. Zero fills do not generalize to every gap. No independent replication of this mask has been established.
-
-## Inspect a suspected sheet offset and reproduce a difficult failure
-
-[Data terms](https://dl.ash2txt.org/LICENSE.txt) apply. Use Python 3.13, install the dependencies below, and choose a fresh output directory. No renderer needed.
-
-    python -m pip install -r requirements.txt scipy==1.18.1
     python -B local_trial.py inspect_inner
-    python -B rim_check.py
-    python -B rim_check.py --stress
+
+**2. Reproduce the mask comparison.** This prints a short summary and fails on any mismatch with the [reference rows](boundary_expected.json). Add --json for all measurements. A successful replay checks local reproducibility only.
+
+    python -B boundary_check.py --check
+
+| w011 comparison | Earlier exact | Revised exact | Published positives | Unwanted surface fills |
+|---|---:|---:|---:|---:|
+| Primary windows (21 scored) | 126,030 | 126,885 | 145,465 | 0 to 0 |
+| Hardest primary, center 410 (included above) | 1,698 | 2,553 | 8,979 | 0 to 0 |
+| Gap shifted +16, center 398 | 15,450 | 15,464 | 17,186 | 6 to 0 |
+| Gap shifted +16, center 410 | 465 | 1,767 | 7,669 | 0 to 0 |
+| Ten other shifts at both centers | 144,502 | 144,502 | 210,872 | 6,242 to 6,242 |
+
+**Limitations.** The additional shifts overlap and 14 of their 20 windows still have fills. Do not pool them with the primary results. We lost no formerly exact primary samples. At shifted center 398, we gained 253 matches and lost 239. Its mean absolute error increased from 2.90 to 3.12. Primary center 410 still misses 6,001 positives. Only 21 of 42 primary locations had masked references. These are development comparisons on a single scan. The experimental filter is not enabled in real-gap previews. Surface agreement does not prove correct sheet identity, fiber continuity or readable ink.
+
+## What the paired views show
 
 **Local redraw trial.** [Ran](https://discord.com/channels/1079907749569237093/1587402545578516571/1587803595301191691) reported two matching inner images-only runs on macOS at f23b9a6 and suggested checking the low-Z anchors and redrawing locally at Z 11196. That check covered the earlier preview only. Nick at Ashborn Research Labs separately reviewed the source at 128c6eb (details below). Neither report establishes the recovery scores.
 
 Open paired_surface.png alongside paired_xy.png. Orange traces the mesh and cyan traces a trial displaced up to 14 voxels toward increasing X, falling smoothly to zero 48 planes either side of Z 11196. Compare the two ends first. The trial keeps both fixed. At Z 11131 and 11132 a separate +14 X probe raised the mean from 43.98 and 41.48 to 72.58 and 71.98. See trial.json for the -14, 0 and +14 probes in order. At Z 11196 the trial brightened 141 of 161 samples (mean 31.62 to 74.26), but at Z 11220 it dimmed 94 of 161 (74.31 to 61.20). Brighter CT can be a neighboring sheet. Inspect the intervening sections before redrawing by hand. No geometry is saved or changed.
+
+## How the benchmark works
+
+We blank 128 masked planes, retain the registered original CT and compare trilinear samples on the same mesh. A fill is a positive prediction on a published zero. An exact match requires the same positive float32 value. The prior rule is [43132a8](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/43132a88e1a97c55c1565de10d1fb08f1d242142) (candidate in the JSON). The revised rule is boundary. Both use exterior votes, with no hidden values or location passed into the mask decision.
+
+The [revised rule](boundary_check.py) checks four more exterior planes before extending straight edges that persist along a grid axis. For strong contraction on both sides with comparable support, it moves the narrower side's guard from the third eight-plane slab to the fifth and extends stable support on the wider side. This is specific to aligned 128-cube tiles. At the two upper locations the primary band is Z [11284,11412). The +16 test uses [11300,11428). Other shifts run from +8 to +88 in steps of eight excluding +16. The rule was developed after examining these placements. All six sampling offsets at each of the two primary and two +16 locations also had zero revised surface fills. Dense volume errors remain. Run python -B -m unittest discover for offline tests. Report independent checks in [issue 2](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2).
+
+<details>
+<summary>Earlier mask experiments and short-gap controls</summary>
 
 **Boundary experiment.** At upper center 410 the surface runs along a changing mask boundary. Both flanks rarely support the same location. For 128-plane gaps only, rim_check.py extends a supported first eight planes into the next eight where both near slabs vote positive, a nearby cell loses support toward the gap, and the opposite flank has a stable cell. Nearby means within three grid cells along each axis. The rule uses no hidden values. It is confined to the benchmark. No preview default changes.
 
@@ -110,6 +112,9 @@ Across 12 development cases at offsets −4, 0 and +4, exact positives rose from
 
 These controls reuse known crops. Their shorter gaps, correlated mesh samples and masked reference limit what we can infer. A published zero can reflect a mask error. Neither the correct sheet position nor the contents of the real 128-plane gap can be established by this test. These numbers are local checks, pending independent replication.
 
+
+</details>
+
 ## Render a real gap with Volume Cartographer
 
 Python 3.13, fresh output paths and internet access for public inputs. Install the original requirements plus SciPy and Zarr. Review the [data terms](https://dl.ash2txt.org/LICENSE.txt) first. Figures and volumes stay on your machine.
@@ -161,6 +166,10 @@ For recent VC3D builds supporting [named volume channels](https://github.com/Scr
 ### Boundary checks
 
 At zero offset the inner direct view had Pearson correlations 0.346 and 0.302 across the two band edges. Median circular-shift controls were −0.078 and −0.011. The outer view gave 0.181 on only 28 valid pairs at the first edge and −0.162 at the other. See checks.json for every offset. Each pair uses the nearest samples in one mesh column whose interpolation footprints lie on opposite sides without mixing. Only positive pairs count. Controls shift by at least 20 columns, with a minimum 25 valid pairs. This is exploratory raw intensity agreement. Neighboring samples are dependent, and the XY failure above is a reason to inspect geometry first.
+
+
+<details>
+<summary>Prior comparisons, sparse sampling and historical controls</summary>
 
 ## Matched comparison with PHerc1667 Rescue
 
@@ -256,6 +265,9 @@ Use only an unmodified single-plane uint8 grayscale render sampled at the same m
 The new folder contains preview.tif and changed.tif (white marks edits). Only zero pixels with positive rounded supported values change. Existing nonzero pixels are preserved. Output is a pixel preview without source metadata. Tested with real overlays on synthetic base images. For the separately tested native renderer, see the first section.
 
 [Earlier single-scan benchmarks and reproduction](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/1d615d645a02de0be2d0c29a5f5847e936c78127) remain available.
+
+
+</details>
 
 MIT applies to code. [EduceLab-Scrolls](https://scrollprize.org/data) © University of Kentucky, [Parsons et al. (2023)](https://doi.org/10.48550/arXiv.2304.02084). [Data terms](https://dl.ash2txt.org/LICENSE.txt) apply separately. No CT, meshes or rendered data are redistributed.
 
