@@ -4,6 +4,30 @@ Where the masked scan goes black, how much of the original CT should a reader br
 
 **Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
 
+## Inspect a suspected sheet offset and reproduce a difficult failure
+
+[Data terms](https://dl.ash2txt.org/LICENSE.txt) apply. Use Python 3.13, install the dependencies below, and choose a fresh output directory. No renderer needed.
+
+    python -m pip install -r requirements.txt scipy==1.18.1
+    python -B local_trial.py inspect_inner
+    python -B rim_check.py
+    python -B rim_check.py --stress
+
+**Local redraw trial.** [Ran](https://discord.com/channels/1079907749569237093/1587402545578516571/1587803595301191691) reported two matching inner images-only runs on macOS at f23b9a6 and suggested checking the low-Z anchors and redrawing locally at Z 11196. That check covered the earlier preview only. Nick at Ashborn Research Labs separately reviewed the source at 128c6eb (details below). Neither report establishes the recovery scores.
+
+Open paired_surface.png alongside paired_xy.png. Orange traces the mesh and cyan traces a trial displaced up to 14 voxels toward increasing X, falling smoothly to zero 48 planes either side of Z 11196. Compare the two ends first. The trial keeps both fixed. At Z 11131 and 11132 a separate +14 X probe raised the mean from 43.98 and 41.48 to 72.58 and 71.98. See trial.json for the -14, 0 and +14 probes in order. At Z 11196 the trial brightened 141 of 161 samples (mean 31.62 to 74.26), but at Z 11220 it dimmed 94 of 161 (74.31 to 61.20). Brighter CT can be a neighboring sheet. Inspect the intervening sections before redrawing by hand. No geometry is saved or changed.
+
+**Boundary experiment.** At upper center 410 the surface runs along a changing mask boundary. Both flanks rarely support the same location. For 128-plane gaps only, rim_check.py extends a supported first eight planes into the next eight where both near slabs vote positive, a nearby cell loses support toward the gap, and the opposite flank has a stable cell. Nearby means within three grid cells along each axis. The rule uses no hidden values. It is confined to the benchmark. No preview default changes.
+
+| Group | Scored / attempted | Positives | Taper exact | Candidate exact | Surface fills each | Volume fills each |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 6 / 8 | 34,961 | 30,209 | 30,209 | 0 | 3,800 |
+| Nearby | 4 / 4 | 8,369 | 3,437 | 3,437 | 0 | 100,199 |
+| Upper | 5 / 6 | 57,106 | 48,032 | 48,356 | 0 | 4,429 |
+| Additional stress test | 6 / 24 | 45,029 | 39,306 | 39,791 | 6 | 7,020 |
+
+Compare each JSON line with [reference rows](rim_expected.json). Without --stress the order is original, nearby, upper. Exclusions are missing masked chunks. The upper interval was used to develop this rule. Center 410 improved from 5 to 235 exact out of 8,979, still only 2.62%. Upper center 390 added 94 exact. In the stress test, upper center 398 added 485 exact, but **both filters filled all six published surface zeros there**. Three stress windows had no positives. The first experimental version increased volume fills by 493. Requiring first-step support removed that increase after inspecting these results. Treat all groups as development evidence for the candidate. We have no independent benchmark replication. The earlier zero-fill result below applies only to the first 15 windows.
+
 ## Full-length gap test and optional taper
 
 Can we extend a stable edge without filling masked zeros? With Python 3.13 and the [data terms](https://dl.ash2txt.org/LICENSE.txt) reviewed, try this from the repository root. The original group needs about 102 MiB of public inputs on a cold cache. All groups together need about 218 MiB. No VC3D or Zarr installation is needed for this control.

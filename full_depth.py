@@ -12,7 +12,7 @@ nearby=[(356,35,59),(346,37,59),(395,29,59),(406,27,59)]
 upper=[(370,34,59),(390,31,59),(410,28,59),(455,21,58),(7500,56,30),(20000,28,19)]
 groups={'original':(85,tiles),'nearby':(85,nearby),'upper':(88,upper)}
 a,b=20,148
-def run(mesh,center,y,x,z0):
+def run(mesh,center,y,x,z0,*,candidate=None):
     origin=np.array([128*x,128*y,128*z0])
     patch=mesh[:,center-6:center+7].astype(float)-origin
     uv=np.indices((1101,241))/20
@@ -33,16 +33,20 @@ def run(mesh,center,y,x,z0):
                 return None
             raise
     with ThreadPoolExecutor(4) as pool:
-        parts=list(pool.map(read,keys))
+        parts=list(pool.map(read,keys[:2]))
     if any(chunk is None for chunk in parts):
         return dict(center=center,y=y,x=x,excluded='absent masked reference',
                     missing=[list(key) for key,chunk in zip(keys,parts) if chunk is None])
+    with ThreadPoolExecutor(2) as pool:
+        parts.extend(pool.map(read,keys[2:]))
     m=np.concatenate(parts[:2])
     raw=lab.convert('324',np.concatenate(parts[2:]))
     blank=m.copy()
     blank[a:b]=0
     rules={'direct':True,'edge8':c.edge_support(blank,a,b),'blocks':c.block_support(blank,a,b)}
     rules['tapered']=c.tapered_support(blank,a,b)
+    if candidate is not None:
+        rules['candidate']=candidate(blank,a,b)
     truth=c.sample(m,q)[ok]
     out=dict(center=center,y=y,x=x,n=len(truth),positives=int((truth>0).sum()))
     for name,gate in rules.items():
