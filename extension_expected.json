@@ -1,0 +1,119 @@
+[
+  {
+    "blocks": {
+      "changed_positive": 0,
+      "exact_positive": 7444,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "crop": "outer",
+    "direct": {
+      "changed_positive": 0,
+      "exact_positive": 7444,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "edge8": {
+      "changed_positive": 55,
+      "exact_positive": 7389,
+      "filled_zero": 0,
+      "mae": 0.05674,
+      "missed": 0
+    },
+    "guarded": {
+      "changed_positive": 138,
+      "exact_positive": 7306,
+      "filled_zero": 0,
+      "mae": 0.20599,
+      "missed": 0
+    },
+    "missed_cells_zyx": [],
+    "offset": 0,
+    "positives": 7444,
+    "samples": 7444,
+    "z": [
+      11324,
+      11372
+    ]
+  },
+  {
+    "blocks": {
+      "changed_positive": 0,
+      "exact_positive": 7475,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "crop": "outer",
+    "direct": {
+      "changed_positive": 0,
+      "exact_positive": 7475,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "edge8": {
+      "changed_positive": 341,
+      "exact_positive": 7134,
+      "filled_zero": 0,
+      "mae": 0.39966,
+      "missed": 0
+    },
+    "guarded": {
+      "changed_positive": 341,
+      "exact_positive": 7134,
+      "filled_zero": 0,
+      "mae": 0.39966,
+      "missed": 0
+    },
+    "missed_cells_zyx": [],
+    "offset": -4,
+    "positives": 7475,
+    "samples": 7479,
+    "z": [
+      11324,
+      11372
+    ]
+  },
+  {
+    "blocks": {
+      "changed_positive": 0,
+      "exact_positive": 7437,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "crop": "outer",
+    "direct": {
+      "changed_positive": 0,
+      "exact_positive": 7437,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "edge8": {
+      "changed_positive": 0,
+      "exact_positive": 7437,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "guarded": {
+      "changed_positive": 0,
+      "exact_positive": 7437,
+      "filled_zero": 0,
+      "mae": 0.0,
+      "missed": 0
+    },
+    "missed_cells_zyx": [],
+    "offset": 4,
+    "positives": 7437,
+    "samples": 7437,
+    "z": [
+      11324,
+      11372
+    ]
+  }
+]

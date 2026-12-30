@@ -25,7 +25,32 @@ def edge_support(masked, start, end):
         accept[-depth:] |= (masked[end:end+16]>0).sum(0)>=12
     return accept
 
-def volumes(inner=False, legacy=False):
+def block_support(masked,start,end):
+    """Predict w011 support from four exterior slabs, never from target values."""
+    from scipy.ndimage import maximum_filter, minimum_filter
+    if masked.ndim!=3 or not 16<=start<end<=len(masked)-16:
+        raise ValueError('need two complete flanks')
+    height,width=masked.shape[1:]
+    if height%8 or width%8 or (end-start)%8:
+        raise ValueError('use complete eight-voxel cells')
+    def votes(slab):
+        cells=slab.reshape(2,8,height//8,8,width//8,8)
+        return np.count_nonzero(cells>0,axis=(1,3,5))>256
+    left=votes(masked[start-16:start])
+    right=votes(masked[end:end+16])[::-1]
+    # Index 1 is the cell immediately next to the missing band on either side.
+    inside=left.all(0)&right.all(0)
+    out=np.broadcast_to(inside,((end-start)//8,*inside.shape)).copy()
+    if len(out)>1:
+        for near,far,border in [(left,right,out[0]),(right,left,out[-1])]:
+            stable=near.all(0)
+            straight=(minimum_filter(stable,(3,1),mode='nearest') |
+                      minimum_filter(stable,(1,3),mode='nearest'))
+            across=maximum_filter(far[1],3,mode='constant',cval=0)
+            border |= stable & (straight | across)
+    return out.repeat(8,0).repeat(8,1).repeat(8,2)
+
+def volumes(inner=False, legacy=False, edge8=False):
     pairs=[]
     for y in ((31,32,33) if inner else (31,32)):
         tiles=[lab.blocks('324',y,x) for x in ((21,22) if inner else (59,))]
@@ -37,7 +62,8 @@ def volumes(inner=False, legacy=False):
     d=m.copy()
     d[A:B]=v[A:B]
     g=d.copy()
-    g[A:B]*=lab.support(m,A,B) if legacy else edge_support(m,A,B)
+    rule=lab.support if legacy else edge_support if edge8 else block_support
+    g[A:B]*=rule(m,A,B)
     return m,d,g
 
 def surface(inner=False):
@@ -162,12 +188,14 @@ def main():
     p.add_argument('--store',type=Path,help='Existing empty VC3D store dedicated to this local crop')
     p.add_argument('--images-only',action='store_true')
     p.add_argument('--inner',action='store_true')
-    p.add_argument('--legacy',action='store_true',help='Use the original bilateral filter')
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--legacy',action='store_true',help='Use the original bilateral filter')
+    modes.add_argument('--edge8',action='store_true',help='Use the prior voxel-wise edge rule')
     args=p.parse_args()
     if args.store and args.images_only:p.error('store requires volume export')
     args.out.mkdir(exist_ok=False)
-    m,d,g=volumes(args.inner,args.legacy)
-    dump(args.out/'filter.json',dict(mode='bilateral' if args.legacy else 'edge8'))
+    m,d,g=volumes(args.inner,args.legacy,args.edge8)
+    dump(args.out/'filter.json',dict(mode='bilateral' if args.legacy else 'edge8' if args.edge8 else 'blocks'))
     mask=render(args.out,m,d,g,*surface(args.inner))
     if not args.images_only:export(args.out,[m,d,g,np.uint8(d!=g)*255,mask],args.store)
 if __name__=='__main__':main()

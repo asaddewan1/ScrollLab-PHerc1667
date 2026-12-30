@@ -6,7 +6,9 @@ Where the masked scan goes black, how much of the original CT should a reader br
 
 ## What changed at mask edges
 
-The default **dense w011 crop** now uses the nearest flank for the first and last eight planes of the gap. At least 12 of that flank's 16 adjacent samples must be positive at the same XY position. Deeper inside, both flanks must still pass. The previous rule required both everywhere, so even a short boundary shift could erase an entire surface patch. Use `review_crop.py outer_old --legacy` with Python to reproduce the old behavior. Each crop records its mode in filter.json. The sparse mesh sampler and matched Rescue comparison below retain their original rule.
+The **dense w011 crop** now votes on aligned 8 × 8 × 8 cells. A majority of positive voxels marks a cell as supported. This tolerates isolated zeros. Both cells on each side of the gap must support an XY location to extend it throughout the gap. For just the first and last eight planes, the nearer two cells suffice if they form a straight run of three stable cells along X or Y, or if the other side has support within one cell of the same position. This check suppresses isolated corners. The rule uses only exterior mask values and copies intensities from the original CT. It assumes this crop's grid alignment.
+
+Use `python -B review_crop.py outer_old --edge8` to repeat the prior voxel-wise edge rule or `--legacy` for the original bilateral filter. Each crop records its mode in filter.json. The sparse mesh sampler and matched Rescue comparison below retain their original rule.
 
 Compare the direct view with **uncertainty.png**. Magenta marks positive direct samples suppressed to zero and amber marks partial reductions. The Python surface arrays in samples.npz retain the direct signal at all three offsets. The corresponding filtered arrays use NaN wherever that signal was reduced, so withheld values can be distinguished from measured zeros. For example, compare `direct_0` and `filtered_0`. The integer Zarr and TIFF previews still use zeros for withheld voxels. Agreement between views does not prove the mesh follows the correct sheet.
 
@@ -21,16 +23,18 @@ Remove --outer-only for both crops (about 159 MiB in total). Each line reports a
 
 We hide 48 intact masked planes on each side of the real gap in separate tests. The original CT stays available. The filter sees only the adjacent 16 planes on either side, never the actual gap or the hidden target. We sample the published w011 mesh with the Python crop renderer and exclude footprints crossing either control boundary. Below, exact means equal positive float32 intensities after trilinear interpolation. MAE is mean absolute intensity error over all sampled points on the 0–255 scale.
 
-| Crop at offset 0 | Z interval | Published positives | Exact direct | Exact old | Exact new | Old MAE | New MAE |
+| Crop at offset 0 | Z interval | Published positives | Exact direct | Exact edge8 | Exact blocks | edge8 MAE | Blocks MAE |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Outer | [11068,11116) | 615 | 362 | 0 | 46 | 2.871 | 2.628 |
-| Outer | [11276,11324) | 1,977 | 1,977 | 1,808 | 1,923 | 1.272 | 0.273 |
-| Inner | [11068,11116) | 7,807 | 7,807 | 6,444 | 6,550 | 6.663 | 6.401 |
-| Inner | [11276,11324) | 6,648 | 6,648 | 6,616 | 6,616 | 0.138 | 0.138 |
+| Outer | [11068,11116) | 615 | 362 | 46 | 46 | 2.628 | 2.628 |
+| Outer | [11276,11324) | 1,977 | 1,977 | 1,923 | 1,977 | 0.273 | 0 |
+| Inner | [11068,11116) | 7,807 | 7,807 | 6,550 | 7,807 | 6.401 | 0 |
+| Inner | [11276,11324) | 6,648 | 6,648 | 6,616 | 6,648 | 0.138 | 0 |
 
-**The first patch is only partially recovered.** Direct sampling filled all 7,143 published zeros. The old filter returned a blank patch. The new filter reproduced 46 of 615 positives exactly and left 569 unresolved with no fills on published zeros. Direct sampling still reproduced the other three zero-offset patches exactly, including their zeros.
+**Still unresolved on the first patch.** The new rule retains 46 of 615 positives at zero offset. All 569 misses involve eight cells in local Z [84,92), scan Z [11092,11100). Their support changes inside the hidden interval. The diagnostic missed_cells_zyx lists contributing cell origins in local coordinates using the reference only after prediction. Never feed those coordinates back into the filter. Direct conversion fills all 7,143 published zeros here.
 
-Across all 12 development cases (including offsets −4 and +4), exact matches rose from 44,774 to 45,751 of 51,090 positive samples. Misses fell from 2,664 to 2,109. Fills on published zeros rose from 0 to 71, all on the first outer interval at +4. The −4 view there still missed all 98 positives. We chose the eight-plane depth after comparing alternatives on these crops. In JSON, guarded is the old rule and edge8 is the new rule. Run `python -B test_edge.py` for offline checks.
+Across 12 development cases at offsets −4, 0 and +4, exact positives rose from 45,751 to 49,701 of 51,090 compared with edge8. Misses fell from 2,109 to 1,389. All 71 fills on published surface zeros disappeared at +4, where exact matches increased from 359 to 368. At −4 all 98 positives on this patch remain missed. No claim of zero errors across the entire volume. For example, in the full outer [11276,11324) slab, both methods filled 6,018 published zero voxels outside these sampled surfaces.
+
+**Additional check after choosing the rule.** Run `python -B surface_control.py --extension` for outer mesh rows 850–856, columns 378–386 and hidden Z [11324,11372). Exclude footprints outside the crop. Across three offsets the new rule reproduced 22,356 of 22,356 positives exactly versus 21,960 with edge8. Both left four zeros intact. Direct conversion was also exact. This is another region of the same scan with overlapping context and very little background. See [expected rows](extension_expected.json). Run `python -B test_edge.py` for offline tests. The original JSON keys guarded and edge8 remain available alongside blocks.
 
 These controls reuse known crops. Their shorter gaps, correlated mesh samples and masked reference limit what we can infer. A published zero can reflect a mask error. Neither the correct sheet position nor the contents of the real 128-plane gap can be established by this test. These numbers are local checks, pending independent replication.
 
@@ -75,10 +79,10 @@ Compare matching 00.tif through 08.tif in native/published, direct, guarded and 
 
 | w011 patch, nine layers each | Published positives preserved | Direct additions | Guarded preview additions |
 |---|---:|---:|---:|
-| Outer, rows 856–868 and columns 378–386 | 51,637 | 197,091 | 117,485 |
+| Outer, rows 856–868 and columns 378–386 | 51,637 | 197,091 | 117,564 |
 | Inner, rows 873–888 and columns 20948–20956 | 209,088 | 220,694 | 220,694 |
 
-These are layer counts for the November 28 c1a4e2c build at its default settings. The old filter gave 116,407 outer additions and the same inner count. The 1,078 extra candidate pixels lack ground truth. They are neither unique vertices nor validated papyrus. The [original Nov 3 renderer results](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/f23b9a6188eb030f11bdbe06f047c2d238beee69) used a different grid sampling implementation. The change in counts does not establish improved recovery.
+These are layer counts for the November 28 c1a4e2c build at its default settings. The previous edge8 rule gave 117,485 outer additions and the same inner count. The 79 extra candidate pixels lack ground truth. They are neither unique vertices nor validated papyrus. The [original Nov 3 renderer results](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/f23b9a6188eb030f11bdbe06f047c2d238beee69) used a different grid sampling implementation. The change in counts does not establish improved recovery.
 
 For recent VC3D builds supporting [named volume channels](https://github.com/ScrollPrize/villa/blob/583a11aa0c5ccdb2b9bc2a772b2a6bb52c100519/volume-cartographer/docs/vc3d_project_files.md), review_crop.py also writes a CZYX volume and volume-entry.json. Optional --store /path/to/empty.vcobj creates a separate review.vcproj referencing a dedicated VC3D-created store read-only, with no objects selected. This project-file route is experimental and has not been tested in the desktop GUI. Coordinates are local. Add origin.json xyz to convert back to scan coordinates. Never attach full-scroll annotations to this crop.
 
