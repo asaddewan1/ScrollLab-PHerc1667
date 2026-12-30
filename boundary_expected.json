@@ -1,0 +1,1896 @@
+[
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 420,
+    "y": 25,
+    "x": 59,
+    "excluded": "absent masked reference",
+    "missing": [
+      [
+        "324",
+        0,
+        85,
+        25,
+        59
+      ],
+      [
+        "324",
+        0,
+        86,
+        25,
+        59
+      ]
+    ]
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 480,
+    "y": 17,
+    "x": 56,
+    "excluded": "absent masked reference",
+    "missing": [
+      [
+        "324",
+        0,
+        85,
+        17,
+        56
+      ],
+      [
+        "324",
+        0,
+        86,
+        17,
+        56
+      ]
+    ]
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 7500,
+    "y": 55,
+    "x": 30,
+    "n": 11163,
+    "positives": 11086,
+    "direct": {
+      "exact": 11086,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 8496,
+      "miss": 616,
+      "fill": 0,
+      "mae": 5.86151,
+      "voxel_fills": 0,
+      "voxel_misses": 75501
+    },
+    "blocks": {
+      "exact": 11086,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "tapered": {
+      "exact": 11086,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "candidate": {
+      "exact": 11086,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "boundary": {
+      "exact": 11086,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 20000,
+    "y": 28,
+    "x": 19,
+    "n": 13508,
+    "positives": 13497,
+    "direct": {
+      "exact": 13497,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 12880,
+      "miss": 31,
+      "fill": 0,
+      "mae": 0.585565,
+      "voxel_fills": 0,
+      "voxel_misses": 29988
+    },
+    "blocks": {
+      "exact": 13497,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "tapered": {
+      "exact": 13497,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "candidate": {
+      "exact": 13497,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "boundary": {
+      "exact": 13497,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 350,
+    "y": 36,
+    "x": 59,
+    "n": 18012,
+    "positives": 6925,
+    "direct": {
+      "exact": 5244,
+      "miss": 0,
+      "fill": 11032,
+      "mae": 17.921118,
+      "voxel_fills": 201117,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 897,
+      "miss": 5820,
+      "fill": 0,
+      "mae": 8.881698,
+      "voxel_fills": 0,
+      "voxel_misses": 401456
+    },
+    "blocks": {
+      "exact": 992,
+      "miss": 5795,
+      "fill": 0,
+      "mae": 8.861929,
+      "voxel_fills": 0,
+      "voxel_misses": 274099
+    },
+    "tapered": {
+      "exact": 3384,
+      "miss": 3541,
+      "fill": 0,
+      "mae": 5.116319,
+      "voxel_fills": 0,
+      "voxel_misses": 210583
+    },
+    "candidate": {
+      "exact": 3384,
+      "miss": 3541,
+      "fill": 0,
+      "mae": 5.116319,
+      "voxel_fills": 0,
+      "voxel_misses": 210583
+    },
+    "boundary": {
+      "exact": 3384,
+      "miss": 3541,
+      "fill": 0,
+      "mae": 5.116319,
+      "voxel_fills": 0,
+      "voxel_misses": 210583
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 362,
+    "y": 34,
+    "x": 59,
+    "n": 17841,
+    "positives": 2890,
+    "direct": {
+      "exact": 1929,
+      "miss": 0,
+      "fill": 14950,
+      "mae": 38.453145,
+      "voxel_fills": 471086,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 673,
+      "miss": 1768,
+      "fill": 0,
+      "mae": 4.296532,
+      "voxel_fills": 2184,
+      "voxel_misses": 429198
+    },
+    "blocks": {
+      "exact": 673,
+      "miss": 1768,
+      "fill": 0,
+      "mae": 4.296532,
+      "voxel_fills": 2311,
+      "voxel_misses": 361930
+    },
+    "tapered": {
+      "exact": 1828,
+      "miss": 646,
+      "fill": 0,
+      "mae": 1.943132,
+      "voxel_fills": 2311,
+      "voxel_misses": 273927
+    },
+    "candidate": {
+      "exact": 1828,
+      "miss": 646,
+      "fill": 0,
+      "mae": 1.943132,
+      "voxel_fills": 2311,
+      "voxel_misses": 273927
+    },
+    "boundary": {
+      "exact": 1828,
+      "miss": 646,
+      "fill": 0,
+      "mae": 1.943132,
+      "voxel_fills": 2311,
+      "voxel_misses": 273927
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 370,
+    "y": 33,
+    "x": 59,
+    "n": 17782,
+    "positives": 563,
+    "direct": {
+      "exact": 250,
+      "miss": 0,
+      "fill": 17219,
+      "mae": 42.464016,
+      "voxel_fills": 730533,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 493,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.045755,
+      "voxel_fills": 1464,
+      "voxel_misses": 404561
+    },
+    "blocks": {
+      "exact": 414,
+      "miss": 69,
+      "fill": 0,
+      "mae": 0.199443,
+      "voxel_fills": 465,
+      "voxel_misses": 380134
+    },
+    "tapered": {
+      "exact": 414,
+      "miss": 69,
+      "fill": 0,
+      "mae": 0.199443,
+      "voxel_fills": 465,
+      "voxel_misses": 322254
+    },
+    "candidate": {
+      "exact": 414,
+      "miss": 69,
+      "fill": 0,
+      "mae": 0.199443,
+      "voxel_fills": 465,
+      "voxel_misses": 322254
+    },
+    "boundary": {
+      "exact": 414,
+      "miss": 69,
+      "fill": 0,
+      "mae": 0.199443,
+      "voxel_fills": 465,
+      "voxel_misses": 322254
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "original",
+    "z0": 85,
+    "center": 390,
+    "y": 30,
+    "x": 59,
+    "n": 17513,
+    "positives": 0,
+    "direct": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 17513,
+      "mae": 41.961631,
+      "voxel_fills": 1081368,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 1536,
+      "voxel_misses": 431471
+    },
+    "blocks": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 1024,
+      "voxel_misses": 431471
+    },
+    "tapered": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 1024,
+      "voxel_misses": 411007
+    },
+    "candidate": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 1024,
+      "voxel_misses": 400772
+    },
+    "boundary": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 1024,
+      "voxel_misses": 400772
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "nearby",
+    "z0": 85,
+    "center": 356,
+    "y": 35,
+    "x": 59,
+    "n": 17863,
+    "positives": 8242,
+    "direct": {
+      "exact": 6759,
+      "miss": 0,
+      "fill": 9535,
+      "mae": 21.812732,
+      "voxel_fills": 218410,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 977,
+      "miss": 7125,
+      "fill": 0,
+      "mae": 14.493463,
+      "voxel_fills": 0,
+      "voxel_misses": 446394
+    },
+    "blocks": {
+      "exact": 977,
+      "miss": 7125,
+      "fill": 0,
+      "mae": 14.493463,
+      "voxel_fills": 0,
+      "voxel_misses": 302252
+    },
+    "tapered": {
+      "exact": 3310,
+      "miss": 4932,
+      "fill": 0,
+      "mae": 10.462611,
+      "voxel_fills": 0,
+      "voxel_misses": 238095
+    },
+    "candidate": {
+      "exact": 3310,
+      "miss": 4932,
+      "fill": 0,
+      "mae": 10.462611,
+      "voxel_fills": 0,
+      "voxel_misses": 238095
+    },
+    "boundary": {
+      "exact": 3310,
+      "miss": 4932,
+      "fill": 0,
+      "mae": 10.462611,
+      "voxel_fills": 0,
+      "voxel_misses": 238095
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "nearby",
+    "z0": 85,
+    "center": 346,
+    "y": 37,
+    "x": 59,
+    "n": 3051,
+    "positives": 127,
+    "direct": {
+      "exact": 113,
+      "miss": 0,
+      "fill": 2921,
+      "mae": 22.191494,
+      "voxel_fills": 552179,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 75,
+      "miss": 11,
+      "fill": 0,
+      "mae": 0.11016,
+      "voxel_fills": 83827,
+      "voxel_misses": 62422
+    },
+    "blocks": {
+      "exact": 127,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 82843,
+      "voxel_misses": 28660
+    },
+    "tapered": {
+      "exact": 127,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 82843,
+      "voxel_misses": 28660
+    },
+    "candidate": {
+      "exact": 127,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 82843,
+      "voxel_misses": 28660
+    },
+    "boundary": {
+      "exact": 127,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 82843,
+      "voxel_misses": 28660
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "nearby",
+    "z0": 85,
+    "center": 395,
+    "y": 29,
+    "x": 59,
+    "n": 17353,
+    "positives": 0,
+    "direct": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 17353,
+      "mae": 39.149531,
+      "voxel_fills": 1161816,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 16378,
+      "voxel_misses": 184751
+    },
+    "blocks": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 16378,
+      "voxel_misses": 177575
+    },
+    "tapered": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 16378,
+      "voxel_misses": 177575
+    },
+    "candidate": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 16378,
+      "voxel_misses": 176039
+    },
+    "boundary": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 16378,
+      "voxel_misses": 176039
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "nearby",
+    "z0": 85,
+    "center": 406,
+    "y": 27,
+    "x": 59,
+    "n": 16920,
+    "positives": 0,
+    "direct": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 16920,
+      "mae": 41.965042,
+      "voxel_fills": 1398933,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 930,
+      "voxel_misses": 433144
+    },
+    "blocks": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 978,
+      "voxel_misses": 409652
+    },
+    "tapered": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 978,
+      "voxel_misses": 407884
+    },
+    "candidate": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 978,
+      "voxel_misses": 407884
+    },
+    "boundary": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 978,
+      "voxel_misses": 407884
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "upper",
+    "z0": 88,
+    "center": 370,
+    "y": 34,
+    "x": 59,
+    "n": 6937,
+    "positives": 6937,
+    "direct": {
+      "exact": 6937,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 5152,
+      "miss": 676,
+      "fill": 0,
+      "mae": 7.166897,
+      "voxel_fills": 0,
+      "voxel_misses": 150315
+    },
+    "blocks": {
+      "exact": 6937,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "tapered": {
+      "exact": 6937,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "candidate": {
+      "exact": 6937,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "boundary": {
+      "exact": 6937,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "upper",
+    "z0": 88,
+    "center": 390,
+    "y": 31,
+    "x": 59,
+    "n": 17814,
+    "positives": 17814,
+    "direct": {
+      "exact": 17814,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 236773,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 17267,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.365711,
+      "voxel_fills": 4405,
+      "voxel_misses": 292308
+    },
+    "blocks": {
+      "exact": 17714,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.07245,
+      "voxel_fills": 4429,
+      "voxel_misses": 224194
+    },
+    "tapered": {
+      "exact": 17714,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.07245,
+      "voxel_fills": 4429,
+      "voxel_misses": 224194
+    },
+    "candidate": {
+      "exact": 17808,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.000687,
+      "voxel_fills": 4429,
+      "voxel_misses": 213275
+    },
+    "boundary": {
+      "exact": 17814,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 4429,
+      "voxel_misses": 206063
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "upper",
+    "z0": 88,
+    "center": 410,
+    "y": 28,
+    "x": 59,
+    "n": 17779,
+    "positives": 8979,
+    "direct": {
+      "exact": 7334,
+      "miss": 0,
+      "fill": 8751,
+      "mae": 19.847596,
+      "voxel_fills": 1081470,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 44,
+      "miss": 8771,
+      "fill": 0,
+      "mae": 12.743089,
+      "voxel_fills": 0,
+      "voxel_misses": 337462
+    },
+    "blocks": {
+      "exact": 5,
+      "miss": 8841,
+      "fill": 0,
+      "mae": 12.834931,
+      "voxel_fills": 0,
+      "voxel_misses": 338955
+    },
+    "tapered": {
+      "exact": 5,
+      "miss": 8841,
+      "fill": 0,
+      "mae": 12.834931,
+      "voxel_fills": 0,
+      "voxel_misses": 338955
+    },
+    "candidate": {
+      "exact": 235,
+      "miss": 8574,
+      "fill": 0,
+      "mae": 12.53733,
+      "voxel_fills": 0,
+      "voxel_misses": 315023
+    },
+    "offsets": {
+      "-4": {
+        "candidate": {
+          "n": 17779,
+          "positive": 12060,
+          "exact": 590,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17779,
+          "positive": 12060,
+          "exact": 3670,
+          "fill": 0
+        }
+      },
+      "-2": {
+        "candidate": {
+          "n": 17779,
+          "positive": 10237,
+          "exact": 504,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17779,
+          "positive": 10237,
+          "exact": 2667,
+          "fill": 0
+        }
+      },
+      "2": {
+        "candidate": {
+          "n": 17779,
+          "positive": 7073,
+          "exact": 2,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17779,
+          "positive": 7073,
+          "exact": 1226,
+          "fill": 0
+        }
+      },
+      "4": {
+        "candidate": {
+          "n": 17779,
+          "positive": 4895,
+          "exact": 0,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17779,
+          "positive": 4895,
+          "exact": 698,
+          "fill": 0
+        }
+      },
+      "normal-3": {
+        "candidate": {
+          "n": 17719,
+          "positive": 5882,
+          "exact": 0,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17719,
+          "positive": 5882,
+          "exact": 1001,
+          "fill": 0
+        }
+      },
+      "normal+3": {
+        "candidate": {
+          "n": 17690,
+          "positive": 10928,
+          "exact": 506,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17690,
+          "positive": 10928,
+          "exact": 3195,
+          "fill": 0
+        }
+      }
+    },
+    "boundary": {
+      "exact": 1698,
+      "miss": 6818,
+      "fill": 0,
+      "mae": 9.765219,
+      "voxel_fills": 0,
+      "voxel_misses": 218185
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "upper",
+    "z0": 88,
+    "center": 455,
+    "y": 21,
+    "x": 58,
+    "excluded": "absent masked reference",
+    "missing": [
+      [
+        "324",
+        0,
+        88,
+        21,
+        58
+      ],
+      [
+        "324",
+        0,
+        89,
+        21,
+        58
+      ]
+    ]
+  },
+  {
+    "group": "upper",
+    "z0": 88,
+    "center": 7500,
+    "y": 56,
+    "x": 30,
+    "n": 6200,
+    "positives": 6197,
+    "direct": {
+      "exact": 6197,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 5534,
+      "miss": 168,
+      "fill": 0,
+      "mae": 2.874714,
+      "voxel_fills": 0,
+      "voxel_misses": 104858
+    },
+    "blocks": {
+      "exact": 6197,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "tapered": {
+      "exact": 6197,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "candidate": {
+      "exact": 6197,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "boundary": {
+      "exact": 6197,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "upper",
+    "z0": 88,
+    "center": 20000,
+    "y": 28,
+    "x": 19,
+    "n": 17348,
+    "positives": 17179,
+    "direct": {
+      "exact": 17179,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 16759,
+      "miss": 35,
+      "fill": 0,
+      "mae": 0.674762,
+      "voxel_fills": 0,
+      "voxel_misses": 8205
+    },
+    "blocks": {
+      "exact": 17179,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "tapered": {
+      "exact": 17179,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "candidate": {
+      "exact": 17179,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "boundary": {
+      "exact": 17179,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 320,
+    "y": 40,
+    "x": 60,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 332,
+    "y": 39,
+    "x": 60,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 344,
+    "y": 37,
+    "x": 60,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 374,
+    "y": 32,
+    "x": 59,
+    "n": 17654,
+    "positives": 0,
+    "direct": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 17654,
+      "mae": 42.815924,
+      "voxel_fills": 979828,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 3072,
+      "voxel_misses": 474457
+    },
+    "blocks": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 2048,
+      "voxel_misses": 474457
+    },
+    "tapered": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 2048,
+      "voxel_misses": 421225
+    },
+    "candidate": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 2048,
+      "voxel_misses": 421225
+    },
+    "boundary": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 2048,
+      "voxel_misses": 421225
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 382,
+    "y": 31,
+    "x": 59,
+    "n": 17602,
+    "positives": 0,
+    "direct": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 17602,
+      "mae": 42.871421,
+      "voxel_fills": 1072407,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 512,
+      "voxel_misses": 443792
+    },
+    "blocks": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 512,
+      "voxel_misses": 444303
+    },
+    "tapered": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 512,
+      "voxel_misses": 407449
+    },
+    "candidate": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 512,
+      "voxel_misses": 407449
+    },
+    "boundary": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 512,
+      "voxel_misses": 407449
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 434,
+    "y": 23,
+    "x": 59,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 446,
+    "y": 21,
+    "x": 58,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 468,
+    "y": 18,
+    "x": 57,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 490,
+    "y": 15,
+    "x": 55,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 502,
+    "y": 14,
+    "x": 54,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 85,
+    "center": 514,
+    "y": 13,
+    "x": 53,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 374,
+    "y": 33,
+    "x": 59,
+    "n": 11783,
+    "positives": 11783,
+    "direct": {
+      "exact": 11783,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 7377,
+      "miss": 1031,
+      "fill": 0,
+      "mae": 9.091182,
+      "voxel_fills": 0,
+      "voxel_misses": 167337
+    },
+    "blocks": {
+      "exact": 11783,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 7205
+    },
+    "tapered": {
+      "exact": 11783,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 6214
+    },
+    "candidate": {
+      "exact": 11783,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 6214
+    },
+    "boundary": {
+      "exact": 11783,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 6214
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 382,
+    "y": 32,
+    "x": 59,
+    "n": 16424,
+    "positives": 16424,
+    "direct": {
+      "exact": 16424,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 11601,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 15813,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.51825,
+      "voxel_fills": 0,
+      "voxel_misses": 251212
+    },
+    "blocks": {
+      "exact": 16424,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 122609
+    },
+    "tapered": {
+      "exact": 16424,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 114819
+    },
+    "candidate": {
+      "exact": 16424,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 110903
+    },
+    "boundary": {
+      "exact": 16424,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 100135
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 398,
+    "y": 30,
+    "x": 59,
+    "n": 16828,
+    "positives": 16822,
+    "direct": {
+      "exact": 16680,
+      "miss": 0,
+      "fill": 6,
+      "mae": 0.149254,
+      "voxel_fills": 533046,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 10596,
+      "miss": 4495,
+      "fill": 6,
+      "mae": 11.692348,
+      "voxel_fills": 4452,
+      "voxel_misses": 240294
+    },
+    "blocks": {
+      "exact": 11099,
+      "miss": 4463,
+      "fill": 6,
+      "mae": 11.260507,
+      "voxel_fills": 4460,
+      "voxel_misses": 236081
+    },
+    "tapered": {
+      "exact": 11099,
+      "miss": 4463,
+      "fill": 6,
+      "mae": 11.260507,
+      "voxel_fills": 4460,
+      "voxel_misses": 236081
+    },
+    "candidate": {
+      "exact": 11584,
+      "miss": 3961,
+      "fill": 6,
+      "mae": 10.152756,
+      "voxel_fills": 4460,
+      "voxel_misses": 226790
+    },
+    "offsets": {
+      "-4": {
+        "candidate": {
+          "n": 16828,
+          "positive": 16828,
+          "exact": 14695,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 16828,
+          "positive": 16828,
+          "exact": 16427,
+          "fill": 0
+        }
+      },
+      "-2": {
+        "candidate": {
+          "n": 16828,
+          "positive": 16828,
+          "exact": 13448,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 16828,
+          "positive": 16828,
+          "exact": 15439,
+          "fill": 0
+        }
+      },
+      "2": {
+        "candidate": {
+          "n": 16828,
+          "positive": 16598,
+          "exact": 9533,
+          "fill": 230
+        },
+        "boundary": {
+          "n": 16828,
+          "positive": 16598,
+          "exact": 12609,
+          "fill": 0
+        }
+      },
+      "4": {
+        "candidate": {
+          "n": 16828,
+          "positive": 16297,
+          "exact": 7795,
+          "fill": 316
+        },
+        "boundary": {
+          "n": 16828,
+          "positive": 16297,
+          "exact": 10860,
+          "fill": 0
+        }
+      },
+      "normal-3": {
+        "candidate": {
+          "n": 16763,
+          "positive": 16388,
+          "exact": 8613,
+          "fill": 309
+        },
+        "boundary": {
+          "n": 16763,
+          "positive": 16388,
+          "exact": 11599,
+          "fill": 0
+        }
+      },
+      "normal+3": {
+        "candidate": {
+          "n": 16770,
+          "positive": 16770,
+          "exact": 14063,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 16770,
+          "positive": 16770,
+          "exact": 15915,
+          "fill": 0
+        }
+      }
+    },
+    "boundary": {
+      "exact": 14352,
+      "miss": 1801,
+      "fill": 0,
+      "mae": 4.883951,
+      "voxel_fills": 0,
+      "voxel_misses": 181474
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 422,
+    "y": 26,
+    "x": 59,
+    "n": 17807,
+    "positives": 0,
+    "direct": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 17806,
+      "mae": 64.79574,
+      "voxel_fills": 2056118,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 512,
+      "voxel_misses": 11263
+    },
+    "blocks": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 12799
+    },
+    "tapered": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 12799
+    },
+    "candidate": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 12799
+    },
+    "boundary": {
+      "exact": 0,
+      "miss": 0,
+      "fill": 0,
+      "mae": 0.0,
+      "voxel_fills": 0,
+      "voxel_misses": 12799
+    },
+    "lost_exact": 0
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 434,
+    "y": 24,
+    "x": 59,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 446,
+    "y": 22,
+    "x": 58,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 468,
+    "y": 19,
+    "x": 57,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 490,
+    "y": 17,
+    "x": 54,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 502,
+    "y": 15,
+    "x": 54,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 514,
+    "y": 14,
+    "x": 53,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 526,
+    "y": 12,
+    "x": 51,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 538,
+    "y": 12,
+    "x": 50,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "stress",
+    "z0": 88,
+    "center": 550,
+    "y": 11,
+    "x": 48,
+    "excluded": "absent masked reference"
+  },
+  {
+    "group": "shift16",
+    "z0": 88,
+    "center": 398,
+    "y": 30,
+    "x": 59,
+    "n": 17192,
+    "positives": 17186,
+    "direct": {
+      "exact": 17044,
+      "miss": 0,
+      "fill": 6,
+      "mae": 0.146094,
+      "voxel_fills": 574606,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 11735,
+      "miss": 3323,
+      "fill": 6,
+      "mae": 9.523096,
+      "voxel_fills": 2841,
+      "voxel_misses": 225136
+    },
+    "blocks": {
+      "exact": 12543,
+      "miss": 3275,
+      "fill": 6,
+      "mae": 8.778754,
+      "voxel_fills": 2929,
+      "voxel_misses": 218109
+    },
+    "tapered": {
+      "exact": 12543,
+      "miss": 3275,
+      "fill": 6,
+      "mae": 8.778754,
+      "voxel_fills": 2929,
+      "voxel_misses": 218109
+    },
+    "candidate": {
+      "exact": 13461,
+      "miss": 2524,
+      "fill": 6,
+      "mae": 6.983311,
+      "voxel_fills": 2929,
+      "voxel_misses": 197422
+    },
+    "offsets": {
+      "-4": {
+        "candidate": {
+          "n": 17192,
+          "positive": 17192,
+          "exact": 16339,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17192,
+          "positive": 17192,
+          "exact": 17186,
+          "fill": 0
+        }
+      },
+      "-2": {
+        "candidate": {
+          "n": 17192,
+          "positive": 17192,
+          "exact": 15265,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17192,
+          "positive": 17192,
+          "exact": 16754,
+          "fill": 0
+        }
+      },
+      "2": {
+        "candidate": {
+          "n": 17192,
+          "positive": 16962,
+          "exact": 10996,
+          "fill": 230
+        },
+        "boundary": {
+          "n": 17192,
+          "positive": 16962,
+          "exact": 13450,
+          "fill": 230
+        }
+      },
+      "4": {
+        "candidate": {
+          "n": 17192,
+          "positive": 16666,
+          "exact": 8868,
+          "fill": 316
+        },
+        "boundary": {
+          "n": 17192,
+          "positive": 16666,
+          "exact": 11256,
+          "fill": 316
+        }
+      },
+      "normal-3": {
+        "candidate": {
+          "n": 17121,
+          "positive": 16747,
+          "exact": 9830,
+          "fill": 309
+        },
+        "boundary": {
+          "n": 17121,
+          "positive": 16747,
+          "exact": 12325,
+          "fill": 309
+        }
+      },
+      "normal+3": {
+        "candidate": {
+          "n": 17134,
+          "positive": 17134,
+          "exact": 15788,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17134,
+          "positive": 17134,
+          "exact": 17011,
+          "fill": 0
+        }
+      }
+    },
+    "boundary": {
+      "exact": 15450,
+      "miss": 840,
+      "fill": 6,
+      "mae": 2.902591,
+      "voxel_fills": 2929,
+      "voxel_misses": 163464
+    },
+    "lost_exact": 122
+  },
+  {
+    "group": "shift16",
+    "z0": 88,
+    "center": 410,
+    "y": 28,
+    "x": 59,
+    "n": 17777,
+    "positives": 7669,
+    "direct": {
+      "exact": 6219,
+      "miss": 0,
+      "fill": 10054,
+      "mae": 20.223317,
+      "voxel_fills": 1136581,
+      "voxel_misses": 0
+    },
+    "edge8": {
+      "exact": 388,
+      "miss": 7105,
+      "fill": 0,
+      "mae": 9.713985,
+      "voxel_fills": 0,
+      "voxel_misses": 333883
+    },
+    "blocks": {
+      "exact": 414,
+      "miss": 7173,
+      "fill": 0,
+      "mae": 9.767793,
+      "voxel_fills": 0,
+      "voxel_misses": 335297
+    },
+    "tapered": {
+      "exact": 414,
+      "miss": 7173,
+      "fill": 0,
+      "mae": 9.767793,
+      "voxel_fills": 0,
+      "voxel_misses": 329156
+    },
+    "candidate": {
+      "exact": 414,
+      "miss": 7173,
+      "fill": 0,
+      "mae": 9.767793,
+      "voxel_fills": 0,
+      "voxel_misses": 305703
+    },
+    "offsets": {
+      "-4": {
+        "candidate": {
+          "n": 17777,
+          "positive": 10312,
+          "exact": 925,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17777,
+          "positive": 10312,
+          "exact": 1883,
+          "fill": 0
+        }
+      },
+      "-2": {
+        "candidate": {
+          "n": 17777,
+          "positive": 8916,
+          "exact": 601,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17777,
+          "positive": 8916,
+          "exact": 866,
+          "fill": 0
+        }
+      },
+      "2": {
+        "candidate": {
+          "n": 17777,
+          "positive": 5993,
+          "exact": 189,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17777,
+          "positive": 5993,
+          "exact": 189,
+          "fill": 0
+        }
+      },
+      "4": {
+        "candidate": {
+          "n": 17777,
+          "positive": 4360,
+          "exact": 34,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17777,
+          "positive": 4360,
+          "exact": 34,
+          "fill": 0
+        }
+      },
+      "normal-3": {
+        "candidate": {
+          "n": 17731,
+          "positive": 5086,
+          "exact": 141,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17731,
+          "positive": 5086,
+          "exact": 141,
+          "fill": 0
+        }
+      },
+      "normal+3": {
+        "candidate": {
+          "n": 17688,
+          "positive": 9467,
+          "exact": 754,
+          "fill": 0
+        },
+        "boundary": {
+          "n": 17688,
+          "positive": 9467,
+          "exact": 1320,
+          "fill": 0
+        }
+      }
+    },
+    "boundary": {
+      "exact": 465,
+      "miss": 7101,
+      "fill": 0,
+      "mae": 9.750673,
+      "voxel_fills": 0,
+      "voxel_misses": 248538
+    },
+    "lost_exact": 0
+  }
+]

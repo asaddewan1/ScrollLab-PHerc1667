@@ -4,6 +4,28 @@ Where the masked scan goes black, how much of the original CT should a reader br
 
 **Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
 
+## Boundary recovery on w011 (research comparison)
+
+Use Python 3.13 and review the [data terms](https://dl.ash2txt.org/LICENSE.txt). From a fresh checkout:
+
+    python -m pip install -r requirements.txt scipy==1.18.1
+    python -B boundary_check.py --check
+    python -B -m unittest discover
+
+The first script downloads public inputs if necessary and compares the computed rows to [reference output](boundary_expected.json). Report failures or independent counts in [issue 2](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2). In the JSON, candidate is the earlier rim experiment from 81fb703 and boundary is the new mask. This is a tile experiment with a fixed grid. Preview defaults are unchanged.
+
+| Primary zero-offset samples | Earlier exact | New exact | Published positives | Surface fills before / after |
+|---|---:|---:|---:|---:|
+| Upper center 410 | 235 | 1,698 | 8,979 | 0 / 0 |
+| Upper center 398 (stress) | 11,584 | 14,352 | 16,822 | 6 / 0 |
+| All 21 scored windows including both above | 121,793 | 126,030 | 145,465 | 6 / 0 |
+
+**Scope.** The other six additional matches were at upper center 390. We retained all previously exact positives on these grids. The original six still match 30,209 of 34,961 exactly. Of 42 attempted windows, 21 lacked masked references and were excluded. The six fills came from a single boundary neighborhood. These correlated samples from one scan were used to choose the rule. Dense volume errors remain. At center 410 alone the new rule still misses 6,818 positives and changes 463 positive intensities.
+
+**Method.** We hide 128 planes before voting on two exterior eight-plane slabs per side. The rule never reads the hidden values, location or CT intensities to select support. When one flank loses at least eight supported cells toward the gap and the other gains at least eight, we extend nearby stable support up to 48 planes. At the first and third depth cells we also test an alternating fringe touching the stable core along a cardinal direction. When both sides narrow, we extend an eroded interior up to 40 planes on the wider side. In the third depth cell we withhold exposed tips or cells behind a two-cell retreat where the other flank is broadly supported. This depends on tile alignment and context. See [implementation](boundary_check.py) for neighborhood sizes. The gate is evaluated against the same interpolation footprints as the earlier rule.
+
+**Sensitivity checks.** On centers 398 and 410, shifts of -4, -2, +2 and +4 voxels in X were development checks. After freezing the rule we tested offsets of +/-3 voxels along the local mesh normal. All twelve offset comparisons had zero new-method surface fills. Shifted footprints must stay inside the tile and hidden band. A separate overlapping test moved the gap itself from Z [11284,11412) to [11300,11428). At 398 both methods filled six zeros, and 122 previously exact positives were lost despite a net gain from 13,461 to 15,450. At 410 exact matches rose from 414 to 465 with zero fills. These two shift16 rows are excluded from primary totals. Zero fills do not generalize to every gap. No independent replication of this mask has been established.
+
 ## Inspect a suspected sheet offset and reproduce a difficult failure
 
 [Data terms](https://dl.ash2txt.org/LICENSE.txt) apply. Use Python 3.13, install the dependencies below, and choose a fresh output directory. No renderer needed.
