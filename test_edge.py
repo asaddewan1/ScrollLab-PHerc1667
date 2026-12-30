@@ -1,10 +1,79 @@
 """Offline regression tests for dense w011 gap filtering."""
 import unittest
 import numpy as np
-from review_crop import edge_support, block_support
+from review_crop import edge_support, block_support, tapered_support
 from surface_control import missed_cells
 
+class TaperTests(unittest.TestCase):
+    def test_no_target_access_or_mutation(self):
+        x=np.zeros((160,64,80),dtype='u1')
+        x[:16]=1
+        x[-16:,:,:8]=1
+        before=x.copy()
+        g=tapered_support(x,16,144)
+        np.testing.assert_array_equal(x,before)
+        x[16:144]=255
+        np.testing.assert_array_equal(g,tapered_support(x,16,144))
+        np.testing.assert_array_equal(g,tapered_support(x[::-1],16,144)[::-1])
+        self.assertTrue(np.all(g>=block_support(x,16,144)))
+        self.assertTrue(g[:24,:,32].all())
+        self.assertTrue(g[:16,:,48].all())
+        self.assertFalse(g[16:24,:,48].any())
+        self.assertFalse(g[8:24,:,56].any())
+        self.assertFalse(g[24:104,:,8:].any())
+
+    def test_requires_wide_patch(self):
+        x=np.zeros((160,64,80),dtype='u1')
+        x[:16,16:48,16:48]=1
+        x[-16:,:,:8]=1
+        self.assertFalse(tapered_support(x,16,144)[8:24].any())
+
+    def test_short_gap_unchanged(self):
+        x=np.random.default_rng(55).integers(0,2,(80,32,32),dtype='u1')
+        np.testing.assert_array_equal(block_support(x,16,64),tapered_support(x,16,64))
+
 class BlockTests(unittest.TestCase):
+    def test_distinct_cells_on_every_crop_edge(self):
+        for length in (2,3):
+            x=np.zeros((80,40,40),dtype='u1')
+            x[:16,:8*length,16:24]=1
+            for k in range(4):
+                for direction in (1,-1):
+                    rotated=np.rot90(x[::direction],k,(1,2))
+                    g=block_support(rotated,16,64)
+                    g=np.rot90(g[::direction],-k,(1,2))
+                    self.assertEqual(g[:8,:8,16:24].sum(),512 if length==3 else 0)
+                    self.assertFalse(g[8:].any())
+        x[:16]=1
+        self.assertTrue(block_support(x,16,64)[:8].all())
+
+    def test_hidden_reference_changes_scores_only(self):
+        from unittest.mock import patch
+        import review_crop as crop
+        from surface_control import evaluate
+        sample=crop.sample
+        def predictions(value):
+            x=np.ones((80,40,40),dtype='u1')
+            x[64:,:,24:]=0
+            x[16:64]=value
+            raw=np.full_like(x,37)
+            points=np.array([[12.5,11.,31.5],[30.,16.,43.25]])[None]
+            seen=[]
+            def record(volume,q):
+                result=sample(volume,q)
+                seen.append(result.copy())
+                return result
+            with patch.object(crop,'sample',record):
+                scores=evaluate(x,raw,points,16,64)
+            # Skip target and blank, compare all four actual estimates.
+            self.assertEqual(len(seen),6)
+            return scores['positives'],seen[2:]
+        a,p=predictions(0)
+        b,q=predictions(37)
+        self.assertEqual((a,b),(0,2))
+        np.testing.assert_array_equal(p,q)
+        np.testing.assert_array_equal(p[-1],[[37,0]])
+
     def test_corner_and_straight_edge(self):
         x=np.zeros((80,40,40),dtype='u1')
         x[:16,8:32,8:32]=1

@@ -25,7 +25,7 @@ def edge_support(masked, start, end):
         accept[-depth:] |= (masked[end:end+16]>0).sum(0)>=12
     return accept
 
-def block_support(masked,start,end):
+def block_support(masked,start,end,*,taper=False):
     """Predict w011 support from four exterior slabs, never from target values."""
     from scipy.ndimage import maximum_filter, minimum_filter
     if masked.ndim!=3 or not 16<=start<end<=len(masked)-16:
@@ -44,13 +44,33 @@ def block_support(masked,start,end):
     if len(out)>1:
         for near,far,border in [(left,right,out[0]),(right,left,out[-1])]:
             stable=near.all(0)
-            straight=(minimum_filter(stable,(3,1),mode='nearest') |
-                      minimum_filter(stable,(1,3),mode='nearest'))
+            # Shift the centered window inward at a crop edge. Never
+            # count an edge cell twice or wrap to the other side.
+            straight=np.zeros_like(stable)
+            for axis in (0,1):
+                line=np.moveaxis(stable,axis,0)
+                if len(line)>=3:
+                    runs=line[:-2]&line[1:-1]&line[2:]
+                    dest=np.moveaxis(straight,axis,0)
+                    dest[1:-1] |= runs
+                    dest[0] |= runs[0]
+                    dest[-1] |= runs[-1]
             across=maximum_filter(far[1],3,mode='constant',cval=0)
             border |= stable & (straight | across)
+    if taper and end-start==128:
+        for near,far,side in [(left,right,out),(right,left,out[::-1])]:
+            # A broad stable patch may extend into the next two depth cells.
+            # Clip neighborhoods at the crop boundary. No wraparound.
+            interior=minimum_filter(near.all(0),7,mode='nearest')
+            for depth,radius in [(1,6),(2,4)]:
+                opposite=maximum_filter(far.all(0),2*radius+1,mode='constant',cval=0)
+                side[depth] |= interior & opposite & side[depth-1]
     return out.repeat(8,0).repeat(8,1).repeat(8,2)
 
-def volumes(inner=False, legacy=False, edge8=False):
+def tapered_support(masked,start,end):
+    return block_support(masked,start,end,taper=True)
+
+def volumes(inner=False, legacy=False, edge8=False, taper=False):
     pairs=[]
     for y in ((31,32,33) if inner else (31,32)):
         tiles=[lab.blocks('324',y,x) for x in ((21,22) if inner else (59,))]
@@ -62,7 +82,7 @@ def volumes(inner=False, legacy=False, edge8=False):
     d=m.copy()
     d[A:B]=v[A:B]
     g=d.copy()
-    rule=lab.support if legacy else edge_support if edge8 else block_support
+    rule=lab.support if legacy else edge_support if edge8 else tapered_support if taper else block_support
     g[A:B]*=rule(m,A,B)
     return m,d,g
 
@@ -191,11 +211,12 @@ def main():
     modes=p.add_mutually_exclusive_group()
     modes.add_argument('--legacy',action='store_true',help='Use the original bilateral filter')
     modes.add_argument('--edge8',action='store_true',help='Use the prior voxel-wise edge rule')
+    modes.add_argument('--taper',action='store_true',help='Extend stable mask regions for a 128-plane gap')
     args=p.parse_args()
     if args.store and args.images_only:p.error('store requires volume export')
     args.out.mkdir(exist_ok=False)
-    m,d,g=volumes(args.inner,args.legacy,args.edge8)
-    dump(args.out/'filter.json',dict(mode='bilateral' if args.legacy else 'edge8' if args.edge8 else 'blocks'))
+    m,d,g=volumes(args.inner,args.legacy,args.edge8,args.taper)
+    dump(args.out/'filter.json',dict(mode='bilateral' if args.legacy else 'edge8' if args.edge8 else 'taper' if args.taper else 'blocks'))
     mask=render(args.out,m,d,g,*surface(args.inner))
     if not args.images_only:export(args.out,[m,d,g,np.uint8(d!=g)*255,mask],args.store)
 if __name__=='__main__':main()

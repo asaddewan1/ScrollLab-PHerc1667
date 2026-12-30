@@ -4,9 +4,35 @@ Where the masked scan goes black, how much of the original CT should a reader br
 
 **Start with the two w011 review crops below.** Side-by-side surface panels and matching XY sections expose a problem that counts alone miss. In the inner patch, near Z 11196, the supplied mesh appears displaced from a bright sheet. A pixel can have a plausible intensity and still come from the wrong place. We have no proof of fiber continuity, ink or new letters.
 
+## Full-length gap test and optional taper
+
+Can we extend a stable edge without filling masked zeros? With Python 3.13 and the [data terms](https://dl.ash2txt.org/LICENSE.txt) reviewed, try this from the repository root. The original group needs about 102 MiB of public inputs on a cold cache. All groups together need about 218 MiB. No VC3D or Zarr installation is needed for this control.
+
+    python -m pip install -r requirements.txt scipy==1.18.1
+    python -B full_depth.py --check
+    python -B full_depth.py --group all --check
+
+The script runs for each group before comparing its output to [the reference results](depth_expected.json). Report the group, totals, OS, Python version or first error in [issue 2](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2). Please keep scans and private paths local.
+
+We hid 128 consecutive masked planes in w011 at 3.24 µm, kept original CT available, and sampled the published mesh at zero normal offset. Each window spans 12 mesh cells across, with 20 subdivisions per cell. We excluded discontinuities and interpolation footprints crossing the tile or gap boundary. Three locations lacked masked reference chunks and are listed separately. A fill means a positive prediction on a published surface zero. Exact matches use equality after float32 interpolation. A positive with a different intensity counts neither as exact nor as missed.
+
+| Sample group | Regions scored / attempted | Published positives | Exact blocks | Exact tapered | Missed tapered | Surface fills, both filters |
+|---|---:|---:|---:|---:|---:|---:|
+| Original, Z [10900,11028) | 6 / 8 | 34,961 | 26,662 | 30,209 | 4,256 | 0 |
+| Nearby, same Z | 4 / 4 | 8,369 | 1,104 | 3,437 | 4,932 | 0 |
+| Upper, Z [11284,11412) | 5 / 6 | 57,106 | 48,032 | 48,032 | 8,841 | 0 |
+
+The original group's exact rate rose from 76.26% to 86.41%. Direct conversion there matched 32,006 positives but filled 60,714 zeros. We compared parameter choices on the original group. A wider-reaching candidate also filled 282 zeros in one nearby region. Treat the lower interval as development evidence. We chose the stricter rule before checking the upper interval. It **tied** blocks there, including a difficult region with only 5 exact matches out of 8,979 positives. All results are local, use related samples from one scan and need independent replication.
+
+Zero surface fills does not mean zero volume errors. Across the three groups the original block rule and taper each filled 3,800, 100,199 and 4,429 published zero voxels respectively. The counts describe dense slabs rather than just the sampled mesh. Two positive surface values can also come from the wrong sheet.
+
+**How it works.** For a 128-plane gap only, the taper can extend the existing eight-plane edge by two more eight-plane steps. The nearer flank must have a stable 7 × 7 neighborhood of cells, clipped at the crop boundary. The opposite flank needs a stable cell within six cells for the first step and four for the second (maximum axis distance). Each step requires the preceding step. A stable cell has a positive majority in both adjacent eight-plane slabs. The method leaves the middle and the earlier 48-plane controls unchanged.
+
+To inspect the real gap use the native workflow below with fresh folder names and add `--taper` to both review_crop.py commands. The default remains blocks. With c1a4e2c, taper preserved 260,725 positive pixels and added 120,424 outer and 220,694 inner candidates across 18 preview layers. The 2,860 extra outer candidates have no ground truth. Check the paired XY sections before using them.
+
 ## What changed at mask edges
 
-The **dense w011 crop** now votes on aligned 8 × 8 × 8 cells. A majority of positive voxels marks a cell as supported. This tolerates isolated zeros. Both cells on each side of the gap must support an XY location to extend it throughout the gap. For just the first and last eight planes, the nearer two cells suffice if they form a straight run of three stable cells along X or Y, or if the other side has support within one cell of the same position. This check suppresses isolated corners. The rule uses only exterior mask values and copies intensities from the original CT. It assumes this crop's grid alignment.
+The **dense w011 crop** now votes on aligned 8 × 8 × 8 cells. A majority of positive voxels marks a cell as supported. This tolerates isolated zeros. Both cells on each side of the gap must support an XY location to extend it throughout the gap. For just the first and last eight planes, the nearer two cells suffice if they form a straight run of three stable cells along X or Y, or if the other side has support within one cell of the same position. At crop boundaries we shift the run inward to require three distinct cells. Thanks to [Nick / Ashborn Research Labs](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2#issuecomment-8222083664) for identifying duplicated boundary votes in a source review of 128c6eb. We reproduced the two-cell case locally and added tests on all four edges, both flanks and hidden-reference changes. The reviewer did not run the benchmark. The rule uses only exterior mask values and copies intensities from the original CT. It assumes this crop's grid alignment.
 
 Use `python -B review_crop.py outer_old --edge8` to repeat the prior voxel-wise edge rule or `--legacy` for the original bilateral filter. Each crop records its mode in filter.json. The sparse mesh sampler and matched Rescue comparison below retain their original rule.
 
