@@ -18,13 +18,15 @@ Start here for the December review. This page and the two commands below cover t
 
 | w011 comparison | Earlier exact | Revised exact | Published positives | Unwanted surface fills |
 |---|---:|---:|---:|---:|
-| Primary windows (21 scored) | 126,030 | 126,885 | 145,465 | 0 to 0 |
-| Hardest primary, center 410 (included above) | 1,698 | 2,553 | 8,979 | 0 to 0 |
-| Gap shifted +16, center 398 | 15,450 | 15,464 | 17,186 | 6 to 0 |
-| Gap shifted +16, center 410 | 465 | 1,767 | 7,669 | 0 to 0 |
-| Ten other shifts at both centers | 144,502 | 144,502 | 210,872 | 6,242 to 6,242 |
+| Primary windows (21 scored) | 126,885 | 129,045 | 145,465 | 0 to 0 |
+| Hardest primary, center 410 (included above) | 2,553 | 3,656 | 8,979 | 0 to 0 |
+| Gap shifted +16, center 398 | 15,464 | 16,055 | 17,186 | 0 to 0 |
+| Gap shifted +16, center 410 | 1,767 | 1,767 | 7,669 | 0 to 0 |
+| Ten other shifts at both centers | 144,502 | 146,866 | 210,872 | 6,242 to 0 |
 
-**Limitations.** The additional shifts overlap and 14 of their 20 windows still have fills. Do not pool them with the primary results. We lost no formerly exact primary samples. At shifted center 398, we gained 253 matches and lost 239. Its mean absolute error increased from 2.90 to 3.12. Primary center 410 still misses 6,001 positives. Only 21 of 42 primary locations had masked references. These are development comparisons on a single scan. The experimental filter is not enabled in real-gap previews. Surface agreement does not prove correct sheet identity, fiber continuity or readable ink.
+**What the totals hide.** The shifts overlap. Do not pool these counts. The revised mask lost 449 formerly exact positives on the primary grids, 259 at +16 and 4,252 across the ten other shifts. At +72, center 410 fell from 1,785 to 721 exact while removing 3,555 fills. At +80 and +88 that center still had no exact positives. Across the ten other shifts, the six additional sampling offsets per window still produced 6,857 fills in total (previously 43,101). Zero fills applies only to the tabulated mesh positions.
+
+These development tests used one scan. Of 42 primary locations, 21 lacked masked references. The experimental filter is separate from real-gap preview defaults. Surface agreement cannot establish sheet identity, fiber continuity or readable ink.
 
 ## What the paired views show
 
@@ -34,9 +36,11 @@ Open paired_surface.png alongside paired_xy.png. Orange traces the mesh and cyan
 
 ## How the benchmark works
 
-We blank 128 masked planes, retain the registered original CT and compare trilinear samples on the same mesh. A fill is a positive prediction on a published zero. An exact match requires the same positive float32 value. The prior rule is [43132a8](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/43132a88e1a97c55c1565de10d1fb08f1d242142) (candidate in the JSON). The revised rule is boundary. Both use exterior votes, with no hidden values or location passed into the mask decision.
+We blank 128 masked planes, retain the registered original CT and compare trilinear samples on the same mesh. A fill is a positive prediction on a published zero. An exact match requires the same positive float32 value. The baseline is [b37c6b2](https://github.com/asaddewan1/ScrollLab-PHerc1667/tree/b37c6b2cb985a7c667072e0e8fe33d9733edfc10) (candidate in the JSON). The new rule is boundary. Neither receives the withheld reference or the mesh location when predicting support.
 
-The [revised rule](boundary_check.py) checks four more exterior planes before extending straight edges that persist along a grid axis. For strong contraction on both sides with comparable support, it moves the narrower side's guard from the third eight-plane slab to the fifth and extends stable support on the wider side. This is specific to aligned 128-cube tiles. At the two upper locations the primary band is Z [11284,11412). The +16 test uses [11300,11428). Other shifts run from +8 to +88 in steps of eight excluding +16. The rule was developed after examining these placements. All six sampling offsets at each of the two primary and two +16 locations also had zero revised surface fills. Dense volume errors remain. Run python -B -m unittest discover for offline tests. Report independent checks in [issue 2](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2).
+[The new filter](boundary_check.py) estimates how much of each flank is stable on an eight-voxel grid. Where support is sparse or very different on the two sides, it narrows the mask. It can extend stable regions up to halfway into the gap. On broad patches it also uses the original CT inside the gap. Near an edge it withholds exposed ends of lines of low-intensity cells next to a steep rise. Withheld predictions count as zeros, including misses. We tuned the thresholds on these cases. At center 398, eight shifts repeated the same six false fills. They represent one small region, not 48 independent failures.
+
+The main upper interval is Z [11284,11412). The +16 test hides [11300,11428). Other shifts range from +8 to +88 in steps of eight excluding +16. Offsets are +/-2 and +/-4 voxels in X and +/-3 along the mesh normal. Dense volume errors remain. Run python -B -m unittest discover for offline tests. Report independent checks in [issue 2](https://github.com/asaddewan1/ScrollLab-PHerc1667/issues/2).
 
 <details>
 <summary>Earlier mask experiments and short-gap controls</summary>

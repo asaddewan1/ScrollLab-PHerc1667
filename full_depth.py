@@ -12,7 +12,7 @@ nearby=[(356,35,59),(346,37,59),(395,29,59),(406,27,59)]
 upper=[(370,34,59),(390,31,59),(410,28,59),(455,21,58),(7500,56,30),(20000,28,19)]
 groups={'original':(85,tiles),'nearby':(85,nearby),'upper':(88,upper)}
 a,b=20,148
-def run(mesh,center,y,x,z0,*,candidate=None,comparison=None,span=(a,b)):
+def run(mesh,center,y,x,z0,*,candidate=None,comparison=None,use_raw=False,span=(a,b)):
     a,b=span
     origin=np.array([128*x,128*y,128*z0])
     patch=mesh[:,center-6:center+7].astype(float)-origin
@@ -51,7 +51,7 @@ def run(mesh,center,y,x,z0,*,candidate=None,comparison=None,span=(a,b)):
     if comparison is not None:
         if candidate is None:
             raise ValueError('missing comparator')
-        rules['boundary']=comparison(blank,a,b)
+        rules['boundary']=comparison(blank,a,b,raw[a:b]) if use_raw else comparison(blank,a,b)
     truth=c.sample(m,q)[ok]
     out=dict(center=center,y=y,x=x,n=len(truth),positives=int((truth>0).sum()))
     for name,gate in rules.items():

@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from boundary_check import adjacent_pair, boundary
+from boundary_check import adjacent_pair, boundary, refine_support
 
 
 class BoundaryTests(unittest.TestCase):
@@ -71,3 +71,29 @@ class BoundaryTests(unittest.TestCase):
         self.assertFalse(g[-40:-32,96,64].any())
         np.testing.assert_array_equal(g,boundary(x[::-1],16,144)[::-1])
         np.testing.assert_array_equal(g.transpose(0,2,1),boundary(x.transpose(0,2,1),16,144))
+
+    def test_original_ct_and_hidden_reference_are_separate(self):
+        m=np.zeros((168,128,128),dtype='u1')
+        m[:12,:,:72]=1
+        m[12:20,:,:64]=1
+        m[148:156,:,:56]=1
+        m[156:164,:,:48]=1
+        raw=np.full((128,128,128),40,dtype='u1')
+        expected=refine_support(m,20,148,raw)
+        self.assertTrue(expected[56:64,:,56].all())
+        m[20:148]=255
+        np.testing.assert_array_equal(expected,refine_support(m,20,148,raw))
+        np.testing.assert_array_equal(expected,refine_support(m[::-1],20,148,raw[::-1])[::-1])
+        self.assertTrue((raw==40).all())
+        with self.assertRaises(ValueError):
+            refine_support(m,20,148,raw[:-1])
+
+    def test_exposed_trough(self):
+        m=np.zeros((168,128,128),dtype='u1')
+        m[:,:,:80]=1
+        raw=np.full((128,128,128),50,dtype='u1')
+        raw[32:40,32:64,72:80]=20
+        g=refine_support(m,20,148,raw)
+        self.assertFalse(g[32:40,32:40,72:80].any())
+        self.assertTrue(g[32:40,40:56,72:80].all())
+        self.assertTrue(g[32:40,32:40,64:72].all())
